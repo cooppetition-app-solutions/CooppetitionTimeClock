@@ -20,6 +20,9 @@ export default async function Access({ searchParams }: { searchParams: Promise<{
           </div>
           <button className="btn-primary w-full">Sign in</button>
         </ActionForm>
+        <p className="mt-4 text-center text-sm text-stone-500">
+          New to TimeClock? <a href="/sales" className="text-brand underline">See what it does</a>
+        </p>
       </div>
     </main>
   );
