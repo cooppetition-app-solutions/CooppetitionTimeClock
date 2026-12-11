@@ -1,0 +1,7 @@
+{
+  "_": "What time it is for the app when each video is recorded (UTC). Friday 11 Dec 2026. Office: 14:52 UTC is 9:52 a.m. in Toronto (crews on site since 7:00). Crew: 11:50 UTC is 6:50 a.m. in Toronto, just before the 7:00 shifts. Promo and teaser: 13:52 UTC is 8:52 a.m. in Toronto and 6:52 a.m. in Vancouver (British Columbia keeps daylight time all year in current tz data), so Ridgeview's Vancouver crew clocks in on camera.",
+  "office": "2026-12-11 14:52:00",
+  "crew": "2026-12-11 11:50:00",
+  "promo": "2026-12-11 13:52:00",
+  "teaser": "2026-12-11 13:52:00"
+}

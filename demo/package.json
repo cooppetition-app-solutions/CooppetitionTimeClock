@@ -1,0 +1,28 @@
+{
+  "name": "timeclock-demo-video",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "check": "tsx scripts/demo-record.ts check",
+    "record": "playwright test --project=demo",
+    "record:headed": "playwright test --project=demo --headed",
+    "voice": "tsx scripts/demo-record.ts voice",
+    "assemble": "tsx scripts/demo-record.ts assemble",
+    "qa": "tsx scripts/demo-record.ts qa",
+    "build": "tsx scripts/demo-record.ts all",
+    "snippets": "tsx scripts/demo-record.ts snippets",
+    "demo": "npm run record && npm run build",
+    "typecheck": "tsc -p .",
+    "local": "bash local-app/timeclock-local.sh",
+    "sfx": "python3 assets/sfx/make_sfx.py"
+  },
+  "devDependencies": {
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@playwright/test": "1.65.1",
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}
