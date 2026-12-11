@@ -15,7 +15,7 @@ export function PunchTools({ users, jobs, costCodes, recent, timezone, today }: 
   const typeOpts = Object.entries(TYPE_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>);
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
       <div className="card">
         <h3 className="font-bold">Punch for a crew member</h3>
         <p className="mb-3 text-xs text-stone-500">For workers without a phone, or a dead battery. Recorded now, marked as entered by you.</p>
@@ -47,7 +47,7 @@ export function PunchTools({ users, jobs, costCodes, recent, timezone, today }: 
 
       <div className="card lg:col-span-2">
         <h3 className="mb-2 font-bold">Recent punches</h3>
-        <div className="max-h-96 overflow-y-auto">
+        <div className="max-h-96 overflow-auto">
           <table className="data-table">
             <tbody>
               {recent.slice(0, 60).map((p) => (

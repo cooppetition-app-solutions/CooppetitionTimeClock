@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TimeClock: product brief</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14171A;--ink2:#1E2328;--steel:#8A96A3;--soft:#C9CFD6;--paper:#F3F0E8;--paper2:#E7E2D6;--amber:#F2A33A;--deep:#8A5A12;--body:#4A5058}
+@page{size:Letter;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:'Atkinson Hyperlegible',Calibri,sans-serif;font-size:10.5pt;line-height:1.5;color:var(--body);background:#fff}
+.page{width:8.5in;height:11in;position:relative;overflow:hidden;padding:0.7in 0.7in 0.85in;page-break-after:always;background:var(--paper)}
+.page:last-child{page-break-after:auto}
+.dark{background:var(--ink);color:var(--soft)}
+.amber{background:var(--amber);color:var(--ink)}
+h1,h2,h3{font-family:'Barlow Condensed','Arial Narrow',sans-serif;text-transform:uppercase;line-height:.95;margin:0;color:var(--ink)}
+.dark h1,.dark h2,.dark h3{color:var(--paper)}
+h1{font-size:64pt;font-weight:800}
+h2{font-size:34pt;font-weight:800;margin-bottom:14pt}
+h3{font-size:15pt;font-weight:700;margin:0 0 4pt;letter-spacing:.3pt}
+.hi{color:var(--deep)} .dark .hi{color:var(--amber)}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:8.5pt;font-weight:700;letter-spacing:2.5pt;text-transform:uppercase;color:var(--deep);margin:0 0 8pt}
+.dark .eyebrow{color:var(--amber)} .amber .eyebrow{color:var(--ink)}
+p{margin:0 0 8pt}
+b{color:var(--ink)} .dark b{color:var(--paper)}
+.lede{font-size:13pt;line-height:1.45;color:var(--ink)} .dark .lede{color:var(--soft)}
+.hazard{position:absolute;left:0;right:0;bottom:0;height:.16in;background:repeating-linear-gradient(-45deg,var(--amber) 0 .16in,var(--ink) .16in .32in)}
+.foot{position:absolute;left:.7in;right:.7in;bottom:.32in;display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:7.5pt;letter-spacing:1.5pt;text-transform:uppercase;color:var(--steel)}
+.logo{display:flex;align-items:center;gap:12pt}
+.mark{width:40pt;height:40pt;border-radius:9pt;background:var(--amber);display:flex;align-items:center;justify-content:center}
+.mark svg{width:26pt;height:26pt}
+.word{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:38pt;color:var(--paper);line-height:1}
+.word span{color:var(--amber)}
+.shot{background:var(--ink2);border-radius:8pt;padding:7pt}
+.shot img{display:block;width:100%;border-radius:4pt}
+.light-shot{background:#fff;border:1pt solid var(--paper2)}
+.cap{font-size:8.5pt;color:var(--steel);margin-top:5pt;font-style:italic}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22pt}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14pt}
+.card{background:#FBFAF6;border-top:4pt solid var(--amber);border-radius:4pt;padding:12pt 13pt;box-shadow:0 1pt 0 #D9D3C4}
+.dark .card{background:var(--ink2);box-shadow:none}
+.num{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:30pt;color:var(--deep);line-height:1;margin-bottom:4pt}
+.dark .num{color:var(--amber)}
+ul.ticks{list-style:none;margin:0;padding:0}
+ul.ticks li{position:relative;padding-left:16pt;margin-bottom:7pt}
+ul.ticks li:before{content:"";position:absolute;left:0;top:5pt;width:8pt;height:8pt;background:var(--amber);transform:rotate(45deg)}
+.side{display:grid;grid-template-columns:1.35in 1fr;gap:20pt;align-items:start}
+table{width:100%;border-collapse:collapse;font-size:9.5pt}
+th{font-family:'JetBrains Mono',monospace;font-size:7.5pt;letter-spacing:1.5pt;text-transform:uppercase;text-align:left;color:var(--deep);border-bottom:1.5pt solid var(--ink);padding:5pt 6pt}
+td{padding:6pt;border-bottom:.75pt solid var(--paper2);vertical-align:top}
+td:first-child{font-weight:700;color:var(--ink);width:30%}
+.tag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:7pt;font-weight:700;letter-spacing:1pt;text-transform:uppercase;padding:2pt 6pt;border-radius:99pt;border:1pt solid var(--deep);color:var(--deep);white-space:nowrap}
+.tag.now{background:var(--ink);color:var(--amber);border-color:var(--ink)}
+.rule{height:1.5pt;background:var(--ink);margin:16pt 0}
+.qa p{margin-bottom:10pt}
+.qa b{display:block;margin-bottom:2pt}
+</style>
+</head>
+<body>
+
+<!-- 1 · Cover -->
+<section class="page dark">
+  <div class="logo"><div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#14171A" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="word">TIME<span>CLOCK</span></div></div>
+  <div style="margin-top:.55in">
+    <p class="eyebrow">Product brief · Construction time tracking</p>
+    <h1>Who’s on site<br><span class="hi">right now?</span></h1>
+    <p class="lede" style="margin-top:16pt;max-width:5.6in">The time clock built for construction crews: clock in at the job site, run the crew from the field, and hand payroll clean hours.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1.55in;gap:14pt;align-items:end;margin-top:.35in">
+    <div class="shot"><img src="img/laptop-dashboard.jpg" alt="Office dashboard"></div>
+    <div class="shot"><img src="img/phone-me.jpg" alt="Crew phone screen"></div>
+  </div>
+  <p class="cap" style="color:var(--steel)">The office dashboard and a crew member’s phone, from the TimeClock demo company.</p>
+  <div class="foot" style="bottom:.4in"><span>By Co-oppetition Consulting</span><span>cooppetition.com</span></div>
+  <div class="hazard"></div>
+</section>
+
+<!-- 2 · Problem & promise -->
+<section class="page">
+  <p class="eyebrow">The problem</p>
+  <h2>Time on site is the hardest cost <span class="hi">to pin down.</span></h2>
+  <div class="grid3">
+    <div class="card"><h3>Who was really there?</h3><p>Paper sheets and texted start times can’t show who was on which site, or when they actually arrived.</p></div>
+    <div class="card"><h3>The Friday chase</h3><p>The office spends payday rebuilding the week from notes, photos and phone calls with foremen.</p></div>
+    <div class="card"><h3>Rules nobody can track</h3><p>Overtime, breaks and pay rules change by province, and a missed break or wrong total is a payroll risk.</p></div>
+  </div>
+  <div class="rule"></div>
+  <p class="eyebrow">What TimeClock does</p>
+  <h2>One tap on site. <span class="hi">Clean hours in payroll.</span></h2>
+  <p class="lede" style="max-width:6.4in">Crews clock in where the work is. Foremen run the crew from the field. The office approves and exports, with every rule worked out for them.</p>
+  <table style="margin-top:12pt">
+    <tr><th>Who</th><th>What they get</th></tr>
+    <tr><td>Crews</td><td>Clock in and out of their assigned job from any phone or a site kiosk; see their schedule, hours and messages.</td></tr>
+    <tr><td>Foremen</td><td>See who’s on site, on break or missing; punch for a worker; give first approval to timesheets; set site rules.</td></tr>
+    <tr><td>Office &amp; payroll</td><td>Live “on site now” board, scheduling, jobs and geofences, final approval and payroll export.</td></tr>
+    <tr><td>Owners &amp; admins</td><td>Company setup, branding, labour rules, people and roles, and one view across every company they run.</td></tr>
+  </table>
+  <div class="foot"><span>TimeClock · Product brief</span><span>2</span></div>
+</section>
+
+<!-- 3 · Crews & sites -->
+<section class="page">
+  <p class="eyebrow">For crews · On any site</p>
+  <h2>On the clock <span class="hi">in one tap.</span></h2>
+  <div class="side">
+    <div><div class="shot"><img src="img/phone-me.jpg" alt="Phone: clock-in screen"></div><p class="cap">A crew member’s phone: today’s job, Start break and Clock out.</p></div>
+    <div>
+      <ul class="ticks">
+        <li><b>Any phone, no app store.</b> It runs in the browser. Today’s job and task are already filled in from the schedule.</li>
+        <li><b>GPS geofence.</b> Each job has a radius. A punch outside it is either flagged for the office or blocked, as the company chooses.</li>
+        <li><b>Location with consent.</b> Workers agree to location use. Sites record GPS only at punches, or continuously while on the clock.</li>
+        <li><b>Schedule, hours and messages.</b> Two weeks of shifts ahead, every day of the pay period, and news from the office.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="rule"></div>
+  <h2>Built for the <span class="hi">real job site.</span></h2>
+  <div class="grid2" style="align-items:start">
+    <div><div class="shot"><img src="img/tablet-kiosk.jpg" alt="Tablet kiosk"></div><p class="cap">A shared site tablet in kiosk mode, locked to one job.</p></div>
+    <ul class="ticks">
+      <li><b>QR at the gate.</b> A site can ask for a scan of its posted QR code as well as GPS.</li>
+      <li><b>Site kiosk.</b> One tablet for the crew, with a personal PIN for each worker.</li>
+      <li><b>No-signal mode.</b> Per site: save punches on the device with the real time and place and sync when signal returns, or require signal.</li>
+    </ul>
+  </div>
+  <div class="foot"><span>TimeClock · Product brief</span><span>3</span></div>
+</section>
+
+<!-- 4 · Foremen & office -->
+<section class="page">
+  <p class="eyebrow">For foremen · For the office</p>
+  <h2>Run the crew <span class="hi">from the site.</span></h2>
+  <div class="side">
+    <div><div class="shot"><img src="img/phone-crew.jpg" alt="Phone: crew today"></div><p class="cap">A foreman’s crew page on a phone.</p></div>
+    <ul class="ticks">
+      <li><b>Crew today.</b> Who’s on the clock, on break or missing, across all their jobs.</li>
+      <li><b>Punch for a worker</b> whose phone died, marked as entered by the foreman.</li>
+      <li><b>First approval</b> of crew timesheets, before the office signs off.</li>
+      <li><b>Site rules:</b> no-signal mode, location tracking, QR code and kiosk, set per site.</li>
+    </ul>
+  </div>
+  <div class="rule"></div>
+  <h2>Every crew, every site, <span class="hi">one screen.</span></h2>
+  <div class="grid2" style="grid-template-columns:1.5fr 1fr;align-items:start">
+    <div><div class="shot"><img src="img/laptop-schedule.jpg" alt="Office schedule"></div><p class="cap">The office schedule: the week in one grid, by worker and job.</p></div>
+    <ul class="ticks">
+      <li><b>On site now,</b> live by job.</li>
+      <li><b>Schedule</b> the week; workers are notified.</li>
+      <li><b>Jobs</b> with addresses, geofences and cost codes.</li>
+      <li><b>Messages</b> to everyone or one person, with read receipts.</li>
+    </ul>
+  </div>
+  <div class="foot"><span>TimeClock · Product brief</span><span>4</span></div>
+</section>
+
+<!-- 5 · Rules & payroll -->
+<section class="page">
+  <p class="eyebrow">Timesheets, rules &amp; payroll</p>
+  <h2>Every hour, <span class="hi">counted right.</span></h2>
+  <div class="grid2" style="grid-template-columns:1.5fr 1fr;align-items:start">
+    <div><div class="shot"><img src="img/laptop-timesheets.jpg" alt="Timesheets"></div><p class="cap">Timesheets for the pay period, with a “break missed” flag on one day.</p></div>
+    <ul class="ticks">
+      <li><b>Labour rules.</b> Daily and weekly overtime, double time and breaks by each Canadian province and territory, plus US rule sets.</li>
+      <li><b>Two-step approval.</b> Foreman first, then the office approves for payroll. Missed breaks and off-site punches are flagged first.</li>
+      <li><b>Never edited.</b> Punches are fixed with a correction or a void with a reason, all in the audit trail.</li>
+    </ul>
+  </div>
+  <div class="rule"></div>
+  <h2>Approved hours, <span class="hi">ready to pay.</span></h2>
+  <div class="grid2" style="grid-template-columns:1.2fr 1fr;align-items:start">
+    <div class="shot"><img src="img/laptop-payroll.jpg" alt="Payroll export"></div>
+    <div>
+      <p><b>Export today:</b> a CSV of approved hours (regular, overtime and double time) by employee, day, job and cost code, which any payroll system can import. Exported periods are locked.</p>
+      <p><b>Built to connect:</b> QuickBooks Online, Wagepoint, Dayforce (Ceridian) and ADP. Each is switched on when a company is ready, with its own payroll account.</p>
+    </div>
+  </div>
+  <div class="foot"><span>TimeClock · Product brief</span><span>5</span></div>
+</section>
+
+<!-- 6 · White-label, platform, what's included -->
+<section class="page">
+  <p class="eyebrow">White-label &amp; platform</p>
+  <h2>Your name. <span class="hi">Your colours.</span></h2>
+  <div class="grid2" style="grid-template-columns:1.2fr 1fr;align-items:start">
+    <div><div class="shot"><img src="img/laptop-brand.jpg" alt="Branding settings"></div><p class="cap">A second demo company, Ridgeview Contracting, with its own name, colour and BC rules.</p></div>
+    <ul class="ticks">
+      <li><b>Your app name, logo and colours</b> on every screen, the kiosk included.</li>
+      <li><b>Your rules:</b> time zone, pay period and province.</li>
+      <li><b>More than one company?</b> Each has its own brand, rules and data.</li>
+      <li><b>Data walled off</b> by company, enforced in the database itself.</li>
+      <li><b>Modern cloud:</b> runs on Supabase and Vercel. Nothing to install on site.</li>
+    </ul>
+  </div>
+  <div class="rule"></div>
+  <p class="eyebrow">What’s included</p>
+  <table>
+    <tr><th>Area</th><th>Included</th><th>Status</th></tr>
+    <tr><td>Clock in &amp; out</td><td>Phone, site kiosk with PINs, QR at the gate, GPS geofence (flag or block)</td><td><span class="tag now">Built</span></td></tr>
+    <tr><td>Offline</td><td>Save &amp; sync, or require signal, per site</td><td><span class="tag now">Built</span></td></tr>
+    <tr><td>Time rules</td><td>Breaks, overtime, double time, cost codes; Canadian and US rule sets</td><td><span class="tag now">Built</span></td></tr>
+    <tr><td>Approvals &amp; audit</td><td>Foreman then office; corrections and voids with reasons</td><td><span class="tag now">Built</span></td></tr>
+    <tr><td>Payroll</td><td>CSV export</td><td><span class="tag now">Built</span></td></tr>
+    <tr><td></td><td>QuickBooks Online, Wagepoint, Dayforce, ADP</td><td><span class="tag">Ready to connect</span></td></tr>
+    <tr><td>Messaging</td><td>In-app messages with read receipts</td><td><span class="tag now">Built</span></td></tr>
+    <tr><td></td><td>SMS, email and push notifications</td><td><span class="tag">Ready to connect</span></td></tr>
+  </table>
+  <div class="foot"><span>TimeClock · Product brief</span><span>6</span></div>
+</section>
+
+<!-- 7 · Rollout, FAQ, CTA -->
+<section class="page">
+  <p class="eyebrow">Getting started</p>
+  <h2>Live on your sites <span class="hi">in four steps.</span></h2>
+  <div class="grid2" style="grid-template-columns:repeat(4,1fr);gap:10pt">
+    <div class="card"><div class="num">01</div><h3>Set up</h3><p>Your brand, province, pay period, jobs and geofences.</p></div>
+    <div class="card"><div class="num">02</div><h3>Add people</h3><p>Crews, foremen and office, each with a role and a kiosk PIN.</p></div>
+    <div class="card"><div class="num">03</div><h3>Pilot a site</h3><p>One crew for one pay period. We tune the rules with you.</p></div>
+    <div class="card"><div class="num">04</div><h3>Roll out</h3><p>Every site, then connect your payroll provider.</p></div>
+  </div>
+  <div class="rule"></div>
+  <p class="eyebrow">Common questions</p>
+  <div class="grid2 qa">
+    <div>
+      <p><b>Do crews need to install an app?</b>No. TimeClock runs in the phone’s browser, and a site can use one shared tablet instead.</p>
+      <p><b>What if a site has no signal?</b>Turn on save &amp; sync for that site. Punches keep the real time and place and upload when signal returns.</p>
+      <p><b>Can someone clock in from home?</b>Not without it showing. Off-site punches are flagged or blocked by the job’s geofence, and a site can also require its QR code.</p>
+    </div>
+    <div>
+      <p><b>Are workers tracked all day?</b>Only if the company turns it on and the worker agrees. The default can be GPS at punches only.</p>
+      <p><b>Which payroll do you support?</b>Any system that imports a CSV, today. QuickBooks Online, Wagepoint, Dayforce and ADP connections are built in, ready to switch on.</p>
+      <p><b>Can it carry our brand?</b>Yes: app name, logo and colours, set by the owner, on every screen.</p>
+    </div>
+  </div>
+  <div class="amber" style="position:absolute;left:0;right:0;bottom:0;height:2.15in;padding:.4in .7in">
+    <p class="eyebrow">Next step</p>
+    <h2 style="font-size:40pt;margin-bottom:8pt">See it on your sites.</h2>
+    <p style="font-size:12pt;color:var(--ink);margin:0">Book a 30-minute demo. We’ll set it up with your jobs and your province’s rules.<br><b style="font-family:'JetBrains Mono',monospace;font-size:10pt;letter-spacing:1.5pt;text-transform:uppercase">Book a demo · cooppetition.com</b></p>
+  </div>
+</section>
+
+</body>
+</html>

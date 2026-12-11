@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { GATE_COOKIE, gateConfig, gateToken, safeEqual } from "./lib/auth/access-gate";
 
-// Paths that work without the gate: the sign-in screen itself, static
-// assets, and machine endpoints that carry their own auth.
-const OPEN = [/^\/access(\/|$)/, /^\/api\/cron\//, /^\/api\/webhooks\//, /^\/manifest\.webmanifest$/, /^\/icon\.svg$/, /^\/sw\.js$/];
+// Paths that work without the gate: the sign-in screen itself, the public
+// sales page, static assets, and machine endpoints that carry their own auth.
+const OPEN = [/^\/access(\/|$)/, /^\/sales(\/|$)/, /^\/api\/cron\//, /^\/api\/webhooks\//, /^\/manifest\.webmanifest$/, /^\/icon\.svg$/, /^\/sw\.js$/];
 
 export async function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
@@ -21,6 +21,12 @@ export async function middleware(req: NextRequest) {
 
   if (pathname.startsWith("/api/")) return NextResponse.json({ error: "Signed out. Sign in again." }, { status: 401 });
   const url = req.nextUrl.clone();
+  // Signed-out visitors to the home page see the sales page, not a sign-in form.
+  if (pathname === "/") {
+    url.pathname = "/sales";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
   url.pathname = "/access";
   url.search = `?next=${encodeURIComponent(pathname + search)}`;
   return NextResponse.redirect(url);

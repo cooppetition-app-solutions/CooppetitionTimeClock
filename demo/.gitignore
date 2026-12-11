@@ -1,0 +1,5 @@
+node_modules/
+.env.local
+demo-output/
+.local-timeclock/
+assets/sfx/*.wav
