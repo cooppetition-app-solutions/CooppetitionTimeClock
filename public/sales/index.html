@@ -14,97 +14,270 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#14171A;--ink2:#1E2328;--steel:#8A96A3;--soft:#C9CFD6;--paper:#F3F0E8;--paper2:#E7E2D6;--amber:#F2A33A;--deep:#8A5A12}
+:root{--ink:#14171A;--ink2:#1E2328;--line:#2A3036;--steel:#8A96A3;--soft:#C9CFD6;--paper:#F3F0E8;--paper2:#E7E2D6;--amber:#F2A33A;--deep:#8A5A12;--body:#4A5058;--nav:68px}
 *{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav) + 12px)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:var(--ink);color:var(--soft);font-family:'Atkinson Hyperlegible',system-ui,sans-serif;font-size:18px;line-height:1.55}
 a{color:inherit}
-.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+img{max-width:100%;height:auto}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
 h1,h2,h3{font-family:'Barlow Condensed','Arial Narrow',sans-serif;text-transform:uppercase;line-height:.95;margin:0;color:var(--paper)}
 h1{font-size:clamp(56px,10vw,120px);font-weight:800}
-h2{font-size:clamp(36px,5.5vw,60px);font-weight:800;margin-bottom:20px}
-h3{font-size:24px;font-weight:700;margin-bottom:6px}
+h2{font-size:clamp(38px,5.5vw,60px);font-weight:800;margin-bottom:18px}
+h3{font-size:26px;font-weight:700;margin-bottom:8px}
 .hi{color:var(--amber)}
 .eyebrow{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--amber);margin:0 0 12px}
-header{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
-.logo{display:flex;align-items:center;gap:12px;text-decoration:none}
-.mark{width:40px;height:40px;border-radius:9px;background:var(--amber);display:grid;place-items:center}
-.word{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:32px;color:var(--paper);line-height:1}
-.word span{color:var(--amber)}
-.btn{display:inline-block;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:14px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;padding:14px 22px;border-radius:6px;border:2px solid var(--amber)}
+.intro{max-width:700px;margin:0 0 36px}
+.btn{display:inline-block;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:14px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;padding:13px 20px;border-radius:6px;border:2px solid var(--amber);white-space:nowrap}
 .btn.solid{background:var(--amber);color:var(--ink)}
 .btn.line{color:var(--amber)}
-.btn:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
-.hero{padding:48px 0 64px}
-.lede{font-size:21px;max-width:640px;margin:20px 0 28px}
+.btn.small{padding:9px 14px;font-size:12px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
+
+/* ---- menu ---- */
+.nav{position:sticky;top:0;z-index:20;background:rgba(20,23,26,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:20px;height:var(--nav)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0}
+.logo img{width:36px;height:36px}
+.word{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:28px;color:var(--paper);line-height:1}
+.word span{color:var(--amber)}
+.menu{display:flex;align-items:center;gap:4px;margin:0 0 0 auto;padding:0;list-style:none}
+.menu a{display:block;white-space:nowrap;text-decoration:none;font-size:15px;font-weight:700;color:var(--soft);padding:8px 10px;border-radius:6px}
+.menu a:hover{color:var(--paper);background:var(--ink2)}
+.menu a.active{color:var(--amber)}
+.menu .ext{color:var(--steel);font-weight:400}
+.menu .ext:after{content:" ↗"}
+.nav-ctas{display:flex;gap:8px}
+.burger{display:none;margin-left:auto;background:none;border:2px solid var(--line);border-radius:6px;color:var(--paper);font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;letter-spacing:2px;padding:9px 12px;cursor:pointer}
+@media (max-width:1180px){
+  .burger{display:block}
+  .menu,.nav-ctas{display:none}
+  .nav.open .menu{display:flex;position:absolute;left:0;right:0;top:var(--nav);flex-direction:column;align-items:stretch;gap:0;background:var(--ink);border-bottom:1px solid var(--line);padding:8px 16px 16px}
+  .nav.open .menu a{font-size:18px;padding:14px 8px;border-bottom:1px solid var(--ink2);border-radius:0}
+  .nav.open .menu .m-ctas{display:flex;gap:10px;padding-top:14px}
+  .nav.open .menu .m-ctas a{border-bottom:2px solid var(--amber);border-radius:6px;font-size:13px;padding:12px 16px;flex:1;text-align:center}
+}
+.m-ctas{display:none}
+
+/* ---- sections ---- */
+section{padding:80px 0}
+.light{background:var(--paper);color:var(--body)}
+.light h2,.light h3{color:var(--ink)}
+.light .hi{color:var(--deep)}
+.light .eyebrow{color:var(--deep)}
+.light b{color:var(--ink)}
+.alt{background:#181B1F}
+.hero{padding-top:64px;padding-bottom:72px}
+.hero .lede{font-size:21px;max-width:640px;margin:22px 0 30px}
 .actions{display:flex;flex-wrap:wrap;gap:12px}
 .hazard{height:16px;background:repeating-linear-gradient(-45deg,var(--amber) 0 16px,var(--ink) 16px 32px)}
-section.light{background:var(--paper);color:#4A5058;padding:72px 0}
-section.light h2,section.light h3{color:var(--ink)}
-section.light .hi{color:var(--deep)}
-section.light .eyebrow{color:var(--deep)}
-section.dark{padding:72px 0}
-video{width:100%;border-radius:10px;background:#000;display:block}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
-.card{background:#FBFAF6;border-top:5px solid var(--amber);border-radius:6px;padding:24px;box-shadow:0 2px 0 #D9D3C4}
+.jump{display:flex;flex-wrap:wrap;gap:10px;margin-top:44px;padding:0;list-style:none}
+.jump a{display:block;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:15px;color:var(--soft)}
+.jump a:hover{border-color:var(--amber);color:var(--paper)}
+
+.role{display:grid;grid-template-columns:1fr 1.1fr;gap:48px;align-items:center;padding:36px 0;border-top:1px solid var(--paper2)}
+.role:first-of-type{border-top:0}
+.role.flip .pic{order:2}
+.role .pic{display:flex;justify-content:center}
+.role .pic img{border-radius:10px;box-shadow:0 18px 40px rgba(20,23,26,.25);display:block}
+.role .pic .phone{max-width:260px}
+.ticks{list-style:none;margin:0;padding:0}
+.ticks li{position:relative;padding-left:24px;margin-bottom:10px}
+.ticks li:before{content:"";position:absolute;left:0;top:9px;width:10px;height:10px;background:var(--amber);transform:rotate(45deg)}
+@media (max-width:820px){.role{grid-template-columns:1fr;gap:24px}.role.flip .pic{order:0}}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.card{background:var(--ink2);border-top:5px solid var(--amber);border-radius:6px;padding:24px}
 .card p{margin:0}
-.dl{display:flex;flex-direction:column;gap:14px;background:var(--ink2);border-top:5px solid var(--amber);border-radius:6px;padding:24px}
+.tag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border-radius:99px;padding:3px 9px;margin-bottom:10px;background:var(--amber);color:var(--ink)}
+.tag.soon{background:none;border:1px solid var(--amber);color:var(--amber)}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:36px}
+.shots figure{margin:0}
+.shots img{display:block;border-radius:8px;border:1px solid var(--line)}
+.shots figcaption{font-size:15px;color:var(--steel);margin-top:8px}
+
+.videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px}
+.videos .main{grid-column:1/-1}
+video{width:100%;border-radius:10px;background:#000;display:block}
+.vcap{margin:10px 0 0;font-size:16px}
+.vcap b{color:var(--paper)}
+
+.dl{display:flex;flex-direction:column;gap:14px;background:#FBFAF6;border-top:5px solid var(--amber);border-radius:6px;padding:24px;box-shadow:0 2px 0 #D9D3C4}
 .dl p{margin:0}
-.slides{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:28px}
-.slides a{display:block;border-radius:6px;overflow:hidden;border:1px solid #2A3036}
+.slides{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:28px}
+.slides a{display:block;border-radius:6px;overflow:hidden;border:1px solid var(--paper2)}
 .slides img{display:block;width:100%;height:auto}
-.cta{background:var(--amber);color:var(--ink);padding:64px 0}
+
+.faq details{border-bottom:1px solid var(--line);padding:18px 0}
+.faq summary{cursor:pointer;font-weight:700;color:var(--paper);font-size:19px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";color:var(--amber);font-family:'JetBrains Mono',monospace;font-size:22px;line-height:1}
+.faq details[open] summary:after{content:"–"}
+.faq details p{margin:10px 0 0;max-width:780px}
+
+.advisory{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:center}
+.advisory .box{background:#FBFAF6;border-left:6px solid var(--amber);border-radius:6px;padding:24px}
+.advisory .box p{margin:0 0 14px}
+@media (max-width:820px){.advisory{grid-template-columns:1fr}}
+
+.cta{background:var(--amber);color:var(--ink);padding:72px 0}
 .cta h2{color:var(--ink)}
+.cta .eyebrow{color:var(--ink)}
+.cta p{font-size:20px;max-width:640px}
 .cta .btn.solid{background:var(--ink);color:var(--amber);border-color:var(--ink)}
-footer{padding:28px 0;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--steel)}
-footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
-@media (max-width:600px){body{font-size:17px}.lede{font-size:19px}header .btn{padding:10px 14px;font-size:12px}}
+.cta .btn.line{color:var(--ink);border-color:var(--ink)}
+
+footer{padding:40px 0;font-size:15px;color:var(--steel)}
+footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:24px}
+footer h4{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--amber);margin:0 0 10px}
+footer ul{list-style:none;margin:0;padding:0}
+footer li{margin-bottom:6px}
+footer a{text-decoration:none}
+footer a:hover{color:var(--paper);text-decoration:underline}
+footer .base{margin-top:32px;padding-top:20px;border-top:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:2px;text-transform:uppercase}
+@media (max-width:600px){body{font-size:17px}section{padding:60px 0}.hero{padding-top:44px;padding-bottom:52px}.hero .lede{font-size:19px}.role .pic .phone{max-width:210px}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <a class="logo" href="/sales" aria-label="TimeClock home"><img src="/sales/mark.svg" alt="" width="44" height="44"><span class="word">TIME<span>CLOCK</span></span></a>
-    <a class="btn line" href="/access">Demo sign-in</a>
-  </header>
-  <div class="hero">
-    <p class="eyebrow">The construction time clock</p>
-    <h1>Who’s on site<br><span class="hi">right now?</span></h1>
-    <p class="lede">Crews clock in at the job site. Foremen run the crew from the field. The office approves and hands payroll clean hours, with every rule worked out for them.</p>
-    <div class="actions">
-      <a class="btn solid" href="https://cooppetition.com/contact.html">Book a demo</a>
-      <a class="btn line" href="/sales/timeclock-brief.pdf" download>Download the brief (PDF)</a>
-    </div>
+
+<nav class="nav" id="nav" aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="TimeClock, back to top"><img src="/sales/mark.svg" alt="" width="36" height="36"><span class="word">TIME<span>CLOCK</span></span></a>
+    <button class="burger" id="burger" aria-expanded="false" aria-controls="menu">Menu</button>
+    <ul class="menu" id="menu">
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#videos">Videos</a></li>
+      <li><a href="#resources">Resources</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a class="ext" href="https://cooppetition.com/business.html">Small business advisory</a></li>
+      <li class="m-ctas"><a class="btn line" href="/access">Demo sign-in</a><a class="btn solid" href="#demo">Book a demo</a></li>
+    </ul>
+    <div class="nav-ctas"><a class="btn line small" href="/access">Demo sign-in</a><a class="btn solid small" href="#demo">Book a demo</a></div>
   </div>
+</nav>
+
+<main id="top">
+<div class="wrap hero">
+  <p class="eyebrow">The construction time clock</p>
+  <h1>Who’s on site<br><span class="hi">right now?</span></h1>
+  <p class="lede">Crews clock in at the job site. Foremen run the crew from the field. The office approves and hands payroll clean hours, with every rule worked out for them.</p>
+  <div class="actions">
+    <a class="btn solid" href="#demo">Book a demo</a>
+    <a class="btn line" href="#videos">Watch the 70-second tour</a>
+  </div>
+  <ul class="jump" aria-label="Jump to">
+    <li><a href="#crews">For crews</a></li>
+    <li><a href="#foremen">For foremen</a></li>
+    <li><a href="#office">For the office</a></li>
+    <li><a href="#payroll">Payroll</a></li>
+    <li><a href="#resources">Download the brief</a></li>
+  </ul>
 </div>
 <div class="hazard"></div>
 
-<section class="dark">
+<!-- How it works -->
+<section class="light" id="how">
   <div class="wrap">
-    <p class="eyebrow">See it in 70 seconds</p>
-    <h2>One tap on site. <span class="hi">Clean hours in payroll.</span></h2>
-    <video controls preload="none" poster="/sales/timeclock-promo.jpg">
-      <source src="/sales/timeclock-promo.mp4" type="video/mp4">
-      <track kind="captions" src="/sales/timeclock-promo.vtt" srclang="en" label="English" default>
-    </video>
-  </div>
-</section>
+    <p class="eyebrow">How it works</p>
+    <h2>One working day, <span class="hi">three people.</span></h2>
+    <p class="intro">TimeClock follows the day as it happens: the crew clocks in, the foreman runs the site, and the office approves and pays.</p>
 
-<section class="light">
-  <div class="wrap">
-    <p class="eyebrow">What it does</p>
-    <h2>Built for <span class="hi">the real job site.</span></h2>
-    <div class="cards">
-      <div class="card"><h3>Crews</h3><p>Clock in from any phone (no app store) or a site kiosk with a PIN. A GPS geofence confirms they’re on site.</p></div>
-      <div class="card"><h3>Foremen</h3><p>See who’s on the clock, on break or missing, punch for a worker, and give first approval to timesheets.</p></div>
-      <div class="card"><h3>Office</h3><p>Live “on site now”, scheduling, jobs and messages. Final approval, then a payroll export.</p></div>
-      <div class="card"><h3>Rules</h3><p>Overtime and breaks for every Canadian province and territory, plus US rules. Punches are never edited, only corrected with a reason.</p></div>
+    <div class="role" id="crews">
+      <div class="pic"><img width="860" height="1800" class="phone" src="/sales/img/phone-me.jpg" alt="A crew member’s phone showing today’s job, hours on the clock, Start break and Clock out" loading="lazy"></div>
+      <div>
+        <p class="eyebrow">01 · Crews</p>
+        <h3>On the clock in one tap</h3>
+        <ul class="ticks">
+          <li><b>Any phone, no app store.</b> Today’s job and task are already filled in from the schedule.</li>
+          <li><b>GPS geofence</b> confirms they’re on site, recorded only at punches unless the site asks for more.</li>
+          <li><b>Site kiosk:</b> one shared tablet locked to the job, with a PIN for each worker.</li>
+          <li><b>Their schedule, hours and messages,</b> two weeks ahead and every day of the pay period.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="role flip" id="foremen">
+      <div class="pic"><img width="860" height="1800" class="phone" src="/sales/img/phone-crew.jpg" alt="A foreman’s phone showing the crew today: who is on the clock, on break or missing" loading="lazy"></div>
+      <div>
+        <p class="eyebrow">02 · Foremen</p>
+        <h3>Run the crew from the site</h3>
+        <ul class="ticks">
+          <li><b>Crew today:</b> who’s on the clock, on break or missing, across all their jobs.</li>
+          <li><b>Punch for a worker</b> whose phone died, marked as entered by the foreman.</li>
+          <li><b>First approval</b> of crew timesheets, before the office signs off.</li>
+          <li><b>Site rules:</b> no-signal mode, location tracking, QR code and kiosk, set per site.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="role" id="office">
+      <div class="pic"><img width="1800" height="1125" src="/sales/img/laptop-dashboard.jpg" alt="The office dashboard: on site now, by job, with each worker’s status" loading="lazy"></div>
+      <div>
+        <p class="eyebrow">03 · The office</p>
+        <h3>Every crew, every site, one screen</h3>
+        <ul class="ticks">
+          <li><b>On site now,</b> live by job.</li>
+          <li><b>Schedule</b> the week in one grid; workers are notified.</li>
+          <li><b>Jobs</b> with addresses, geofences and cost codes.</li>
+          <li><b>Messages</b> to everyone or one person, with read receipts.</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="dark">
+<!-- Features -->
+<section id="features">
   <div class="wrap">
-    <p class="eyebrow">Sales material</p>
+    <p class="eyebrow">Features</p>
+    <h2>Built for <span class="hi">the real job site.</span></h2>
+    <p class="intro">Everything below is in TimeClock today, apart from the connections marked “ready to connect”, which are switched on when your company is ready.</p>
+    <div class="cards">
+      <div class="card"><span class="tag">Built</span><h3>GPS geofence</h3><p>Each job has a radius. A punch outside it is flagged for the office or blocked, as you choose.</p></div>
+      <div class="card"><span class="tag">Built</span><h3>QR &amp; kiosk</h3><p>Ask for a scan of the posted site QR code, or run a shared tablet with personal PINs.</p></div>
+      <div class="card"><span class="tag">Built</span><h3>No-signal mode</h3><p>Per site: save punches with the real time and place and sync later, or require signal.</p></div>
+      <div class="card"><span class="tag">Built</span><h3>Labour rules</h3><p>Daily and weekly overtime, double time and breaks for every Canadian province and territory, plus US rules.</p></div>
+      <div class="card"><span class="tag">Built</span><h3>Approvals &amp; audit</h3><p>Foreman first, then the office. Punches are never edited, only corrected or voided with a reason.</p></div>
+      <div class="card"><span class="tag">Built</span><h3>Your brand</h3><p>Your app name, logo and colours on every screen. Run more than one company, each with its own rules.</p></div>
+      <div class="card"><span class="tag">Built</span><h3>Messages</h3><p>In-app messages to the whole crew or one person, with read receipts.</p><p style="margin-top:8px"><span class="tag soon">Ready to connect</span> SMS, email and push.</p></div>
+      <div class="card" id="payroll"><span class="tag">Built</span><h3>Payroll export</h3><p>A CSV of approved hours by employee, day, job and cost code. Exported periods are locked.</p><p style="margin-top:8px"><span class="tag soon">Ready to connect</span> QuickBooks Online, Wagepoint, Dayforce, ADP.</p></div>
+    </div>
+    <div class="shots">
+      <figure><img width="1800" height="1125" src="/sales/img/laptop-timesheets.jpg" alt="Timesheets for the pay period with a break missed flag" loading="lazy"><figcaption>Timesheets flag missed breaks before anyone approves.</figcaption></figure>
+      <figure><img width="1800" height="1125" src="/sales/img/laptop-payroll.jpg" alt="Payroll export with a CSV download and payroll provider cards" loading="lazy"><figcaption>Approved hours, ready to export to payroll.</figcaption></figure>
+      <figure><img width="1800" height="1125" src="/sales/img/laptop-brand.jpg" alt="Company and branding settings with a custom app name and colour" loading="lazy"><figcaption>Each company’s own name, colours and province.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- Videos -->
+<section class="alt" id="videos">
+  <div class="wrap">
+    <p class="eyebrow">Videos</p>
+    <h2>See it <span class="hi">working.</span></h2>
+    <div class="videos">
+      <div class="main">
+        <video controls preload="none" poster="/sales/timeclock-promo.jpg"><source src="/sales/timeclock-promo.mp4" type="video/mp4"><track kind="captions" src="/sales/timeclock-promo.vtt" srclang="en" label="English" default></video>
+        <p class="vcap"><b>TimeClock in 70 seconds.</b> The whole idea, start to finish.</p>
+      </div>
+      <div>
+        <video controls preload="none" poster="/sales/timeclock-crew-demo.jpg"><source src="/sales/timeclock-crew-demo.mp4" type="video/mp4"><track kind="captions" src="/sales/timeclock-crew-demo.vtt" srclang="en" label="English" default></video>
+        <p class="vcap"><b>Crews and foremen (2:50).</b> Clocking in, breaks, the kiosk and the foreman’s crew page.</p>
+      </div>
+      <div>
+        <video controls preload="none" poster="/sales/timeclock-office-demo.jpg"><source src="/sales/timeclock-office-demo.mp4" type="video/mp4"><track kind="captions" src="/sales/timeclock-office-demo.vtt" srclang="en" label="English" default></video>
+        <p class="vcap"><b>The office (3:00).</b> On site now, scheduling, approvals and the payroll export.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Resources -->
+<section class="light" id="resources">
+  <div class="wrap">
+    <p class="eyebrow">Resources</p>
     <h2>Take it <span class="hi">with you.</span></h2>
     <div class="cards">
       <div class="dl"><h3>Product brief</h3><p>Seven pages: the problem, how it works for crews, foremen and the office, rules, payroll, branding and rollout.</p><a class="btn solid" href="/sales/timeclock-brief.pdf" download>Brief · PDF</a></div>
@@ -128,14 +301,75 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
   </div>
 </section>
 
-<section class="cta">
-  <div class="wrap">
-    <p class="eyebrow" style="color:var(--ink)">Next step</p>
-    <h2>See it on your sites.</h2>
-    <p class="lede" style="color:var(--ink);margin-top:0">Book a 30-minute demo. We’ll set it up with your jobs and your province’s rules.</p>
-    <a class="btn solid" href="https://cooppetition.com/contact.html">Book a demo</a>
+<!-- FAQ -->
+<section id="faq">
+  <div class="wrap faq">
+    <p class="eyebrow">FAQ</p>
+    <h2>Common <span class="hi">questions.</span></h2>
+    <details><summary>Do crews need to install an app?</summary><p>No. TimeClock runs in the phone’s browser, and a site can use one shared tablet in kiosk mode instead.</p></details>
+    <details><summary>What if a site has no signal?</summary><p>Turn on save &amp; sync for that site. Punches keep the real time and place and upload when signal returns. Or require signal, if you’d rather.</p></details>
+    <details><summary>Can someone clock in from home?</summary><p>Not without it showing. Punches outside the job’s geofence are flagged for the office or blocked, and a site can also require its posted QR code.</p></details>
+    <details><summary>Are workers tracked all day?</summary><p>Only if the company turns it on and the worker agrees. The default can be GPS at punches only, set per site.</p></details>
+    <details><summary>Which payroll systems does it work with?</summary><p>Any system that imports a CSV, today. QuickBooks Online, Wagepoint, Dayforce and ADP connections are built in and switched on when you’re ready.</p></details>
+    <details><summary>Which provinces’ rules does it follow?</summary><p>Every Canadian province and territory, plus US rule sets: daily and weekly overtime, double time and break minimums.</p></details>
+    <details><summary>Can it carry our company’s brand?</summary><p>Yes: your app name, logo and colours on every screen, the kiosk included.</p></details>
+    <details><summary>How do we get started?</summary><p>Set up your company and jobs, add your people, pilot on one site for one pay period, then roll out and connect payroll. We do the setup with you.</p></details>
   </div>
 </section>
-<footer><div class="wrap"><span>TimeClock by Co-oppetition Consulting</span><a href="https://cooppetition.com">cooppetition.com</a></div></footer>
+
+<!-- Advisory -->
+<section class="light" id="advisory">
+  <div class="wrap advisory">
+    <div>
+      <p class="eyebrow">From Co-oppetition Consulting</p>
+      <h2>More than <span class="hi">a time clock.</span></h2>
+      <p>TimeClock is built by Co-oppetition Consulting, an independent, vendor-agnostic practice in Toronto. Beyond software, we help small businesses that sell without a sales department: a sales process a new hire can follow, a CRM your team will actually update, and pricing you can defend.</p>
+    </div>
+    <div class="box">
+      <h3>Small business advisory</h3>
+      <p>Sales process design, CRM set-up, pricing and the operations underneath them.</p>
+      <a class="btn solid" href="https://cooppetition.com/business.html">Visit cooppetition.com ↗</a>
+    </div>
+  </div>
+</section>
+
+<!-- Book a demo -->
+<section class="cta" id="demo">
+  <div class="wrap">
+    <p class="eyebrow">Next step</p>
+    <h2>See it on your sites.</h2>
+    <p>Book a 30-minute demo. We’ll set it up with your jobs and your province’s rules.</p>
+    <div class="actions"><a class="btn solid" href="https://cooppetition.com/contact.html">Book a demo</a><a class="btn line" href="/sales/timeclock-brief.pdf" download>Download the brief</a></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><a class="logo" href="#top"><img src="/sales/mark.svg" alt="" width="32" height="32"><span class="word" style="font-size:24px">TIME<span>CLOCK</span></span></a><p style="margin:12px 0 0">The construction time clock by Co-oppetition Consulting.</p></div>
+      <div><h4>TimeClock</h4><ul><li><a href="#how">How it works</a></li><li><a href="#features">Features</a></li><li><a href="#videos">Videos</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+      <div><h4>Resources</h4><ul><li><a href="/sales/timeclock-brief.pdf" download>Product brief (PDF)</a></li><li><a href="/sales/timeclock-sales-deck.pdf" download>Sales deck (PDF)</a></li><li><a href="/access">Demo sign-in</a></li></ul></div>
+      <div><h4>Co-oppetition</h4><ul><li><a href="https://cooppetition.com/business.html">Small business advisory ↗</a></li><li><a href="https://cooppetition.com">cooppetition.com ↗</a></li><li><a href="https://cooppetition.com/contact.html">Contact ↗</a></li></ul></div>
+    </div>
+    <div class="base">© Co-oppetition Consulting · Toronto</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var nav=document.getElementById('nav'),btn=document.getElementById('burger'),menu=document.getElementById('menu');
+  function close(){nav.classList.remove('open');btn.setAttribute('aria-expanded','false');btn.textContent='Menu';}
+  btn.addEventListener('click',function(){var o=nav.classList.toggle('open');btn.setAttribute('aria-expanded',String(o));btn.textContent=o?'Close':'Menu';});
+  menu.addEventListener('click',function(e){if(e.target.closest('a'))close();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+  // highlight the section in view
+  var links={};menu.querySelectorAll('a[href^="#"]').forEach(function(a){links[a.getAttribute('href').slice(1)]=a;});
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){Object.values(links).forEach(function(a){a.classList.remove('active');a.removeAttribute('aria-current');});var a=links[en.target.id];if(a){a.classList.add('active');a.setAttribute('aria-current','true');}}});},{rootMargin:'-40% 0px -55% 0px'});
+    Object.keys(links).forEach(function(id){var s=document.getElementById(id);if(s)io.observe(s);});
+  }
+})();
+</script>
 </body>
 </html>
