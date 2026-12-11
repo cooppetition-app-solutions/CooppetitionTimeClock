@@ -18,7 +18,7 @@ committed in `../videos/`.
 ## Where it records: a local copy of the app, on demo data
 
 The videos record the real TimeClock app from this repo, run locally with `DATA_BACKEND=memory`
-(the made-up companies Northline Builders and Ridgeview Homes). No database, no real accounts,
+(the made-up companies Northline Builders and Ridgeview Contracting). No database, no real accounts,
 nothing is sent anywhere, and every run starts from the same data.
 
 The app runs at a set time of day (`faketime`, from `local-app/clocks.json`) so the story lines up:
