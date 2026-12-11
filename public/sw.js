@@ -4,7 +4,7 @@
 // Push notifications will be handled here once Web Push is connected
 // (see src/lib/integrations/messaging/channels.ts → pushChannel).
 
-const CACHE = "timeclock-shell-v1";
+const CACHE = "timeclock-shell-v2";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/icon.svg"])));

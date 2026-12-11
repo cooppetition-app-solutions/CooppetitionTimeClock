@@ -6,7 +6,7 @@ import "./globals.css";
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSession();
   const name = s?.company.branding.appName ?? "TimeClock";
-  return { title: name, description: "Crew time clock, scheduling and payroll export.", manifest: "/manifest.webmanifest", appleWebApp: { capable: true, title: name } };
+  return { title: name, description: "Crew time clock, scheduling and payroll export.", manifest: "/manifest.webmanifest", icons: { icon: "/icon.svg", apple: "/apple-touch-icon.png" }, appleWebApp: { capable: true, title: name } };
 }
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#1b1d1a" };
