@@ -45,7 +45,7 @@ export default async function Integrations() {
           ) : link.on && key ? (
             <>
               <ol className="list-decimal space-y-1 pl-5 text-sm text-stone-600">
-                <li>In Quotes, open Settings → Connections and add <b>Co-oppetition TimeClock</b>.</li>
+                <li>In Quotes, open Settings → Integrations, choose <b>Add connector</b>, and pick <b>Co-oppetition TimeClock</b>.</li>
                 <li>Paste the address and key below, tick <b>Quote accepted</b>, and save.</li>
               </ol>
               <div><label className="label" htmlFor="ql-url">Address</label><input id="ql-url" className="input font-mono text-xs" readOnly value={base} /></div>
