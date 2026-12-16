@@ -4,6 +4,7 @@ import { allowedNext, buildSegments, clockState, computeHours } from "./hours";
 import { getRuleSet, LABOUR_RULE_PRESETS } from "./labour-rules";
 import { periodFor } from "./pay-period";
 import { can } from "./permissions";
+import { budgetState, hoursByCostCode, jobDraftFromQuote, newCostCodeCode, planCostCodes } from "./quotes-link";
 import { localDate, startOfWeek, zonedTimeToUtc } from "./time";
 import type { Punch, PunchType } from "./types";
 
@@ -44,8 +45,11 @@ describe("geofence", () => {
     expect(Math.round(distanceMetres(site, { lat: 43.6542, lng: -79.3832 }))).toBe(111);
   });
   it("is inside when accuracy circle overlaps the fence", () => {
-    expect(checkGeofence(site, { lat: 43.6552, lng: -79.3832, accuracyM: 80 }).within).toBe(true);
-    expect(checkGeofence(site, { lat: 43.6600, lng: -79.3832, accuracyM: 20 }).within).toBe(false);
+    expect(checkGeofence(site, { lat: 43.6552, lng: -79.3832, accuracyM: 80 })?.within).toBe(true);
+    expect(checkGeofence(site, { lat: 43.6600, lng: -79.3832, accuracyM: 20 })?.within).toBe(false);
+  });
+  it("checks nothing while the site isn't pinned", () => {
+    expect(checkGeofence({ lat: null, lng: null, geofenceRadiusM: 150 }, { lat: 43.6, lng: -79.4, accuracyM: 10 })).toBeNull();
   });
 });
 
@@ -131,5 +135,54 @@ describe("rules and permissions", () => {
     expect(can("office_payroll", "payroll.export")).toBe(true);
     expect(can("foreman", "timesheet.approve.crew")).toBe(true);
     expect(can("foreman", "settings.manage")).toBe(false);
+  });
+});
+
+describe("Co-oppetition Quotes link", () => {
+  const accepted = {
+    event: "quote.accepted",
+    quote: { id: "q_7f3a9c21", number: "Q-1042", title: "  Deck rebuild  " },
+    client: { name: "Dana Lee", address: "12 Elm St, Toronto" },
+    site: { address: "88 Lakeshore Rd, Oakville" },
+    labour: [{ label: "Framing", hours: 12 }, { label: "framing", hours: 4.5 }, { label: "Finishing", hours: 6 }, { label: "Skip me", hours: 0 }, { label: "", hours: 3 }],
+  };
+
+  it("turns an accepted quote into a job, merging the same kind of work", () => {
+    expect(jobDraftFromQuote(accepted)).toEqual({
+      code: "Q-1042", name: "Deck rebuild", address: "88 Lakeshore Rd, Oakville",
+      labour: [{ name: "Framing", hours: 16.5 }, { name: "Finishing", hours: 6 }], budgetHours: 22.5,
+    });
+  });
+
+  it("falls back to the client's name and address, and has no budget without hours", () => {
+    expect(jobDraftFromQuote({ event: "quote.accepted", quote: { id: "q_123456789" }, client: { name: "Dana Lee", address: "12 Elm St" } }))
+      .toEqual({ code: "Q-q_123456", name: "Dana Lee", address: "12 Elm St", labour: [], budgetHours: null });
+  });
+
+  it("matches cost codes by name and makes unique codes for new work", () => {
+    expect(newCostCodeCode("Framing labour", new Set())).toBe("FRAMING-LA");
+    expect(newCostCodeCode("Framing labour", new Set(["FRAMING-LA", "FRAMING-LA-2"]))).toBe("FRAMING-LA-3");
+    expect(newCostCodeCode("—", new Set())).toBe("WORK");
+    const plan = planCostCodes([{ name: "Framing", hours: 16.5 }, { name: "Tile work", hours: 6 }, { name: "Tile Work 2", hours: 1 }],
+      [{ id: "cc-1", code: "FRM", name: "framing" }, { id: "cc-2", code: "TILE-WORK", name: "Grout" }]);
+    expect(plan).toEqual([
+      { name: "Framing", hours: 16.5, costCodeId: "cc-1" },
+      { name: "Tile work", hours: 6, create: { code: "TILE-WORK-2", name: "Tile work" } },
+      { name: "Tile Work 2", hours: 1, create: { code: "TILE-WORK-3", name: "Tile Work 2" } },
+    ]);
+  });
+
+  it("sums approved hours on one job per cost code", () => {
+    const seg = (jobId: string, costCodeId: string | null, r: number, o = 0, d = 0) => ({ jobId, costCodeId, regularMinutes: r, overtimeMinutes: o, doubleMinutes: d });
+    expect(hoursByCostCode([seg("j1", "cc-1", 480, 60), seg("j1", "cc-1", 240), seg("j1", null, 90), seg("j2", "cc-1", 600)], "j1")).toEqual({
+      lines: [{ costCodeId: "cc-1", regular: 12, overtime: 1, double: 0 }, { costCodeId: null, regular: 1.5, overtime: 0, double: 0 }], total: 14.5,
+    });
+  });
+
+  it("warns at 80% and 100% of the budget", () => {
+    expect(budgetState(10, 20)).toBe("ok");
+    expect(budgetState(16, 20)).toBe("near");
+    expect(budgetState(20, 20)).toBe("over");
+    expect(budgetState(5, null)).toBeNull();
   });
 });

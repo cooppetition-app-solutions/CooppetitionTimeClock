@@ -2,8 +2,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { GATE_COOKIE, gateConfig, gateToken, safeEqual } from "./lib/auth/access-gate";
 
 // Paths that work without the gate: the sign-in screen itself, the public
-// sales page, static assets, and machine endpoints that carry their own auth.
-const OPEN = [/^\/access(\/|$)/, /^\/sales(\/|$)/, /^\/api\/cron\//, /^\/api\/webhooks\//, /^\/manifest\.webmanifest$/, /^\/icon(-[\w-]+)?\.(svg|png)$/, /^\/apple-touch-icon\.png$/, /^\/sw\.js$/];
+// sales page, static assets, and machine endpoints that carry their own auth
+// (cron secret, webhook signatures, app link keys under /api/apps/).
+const OPEN = [/^\/access(\/|$)/, /^\/sales(\/|$)/, /^\/api\/cron\//, /^\/api\/webhooks\//, /^\/api\/apps\//, /^\/manifest\.webmanifest$/, /^\/icon(-[\w-]+)?\.(svg|png)$/, /^\/apple-touch-icon\.png$/, /^\/sw\.js$/];
 
 export async function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;

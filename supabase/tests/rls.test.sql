@@ -158,6 +158,40 @@ do $$ begin
 exception when exclusion_violation then raise notice 'ok  overlapping shifts are rejected';
 end $$;
 
+-- ── Jobs from accepted quotes (Co-oppetition Quotes link) ──
+reset role;
+insert into jobs (company_id, name, code, address, lat, lng, status, budget_hours, cost_code_budgets)
+values ('10000000-0000-0000-0000-00000000000a', 'From a quote', 'Q-1', 'Address to confirm', null, null, 'needs_site', 72, '{"x": 48}');
+select pg_temp.check('a job waiting for its site can have no pin', exists (select 1 from jobs where code = 'Q-1' and lat is null));
+do $$ begin
+  update jobs set status = 'active' where code = 'Q-1';
+  raise exception 'RLS TEST FAILED: a job went active with no site pinned';
+exception when check_violation then raise notice 'ok  a job cannot go active until its site is pinned';
+end $$;
+do $$ begin
+  update jobs set lat = 43.6 where code = 'Q-1';
+  raise exception 'RLS TEST FAILED: half a pin was saved';
+exception when check_violation then raise notice 'ok  latitude and longitude are saved together';
+end $$;
+update jobs set lat = 43.6, lng = -79.4, status = 'active' where code = 'Q-1';
+select pg_temp.check('pinning the site lets the job go active', exists (select 1 from jobs where code = 'Q-1' and status = 'active'));
+do $$ begin
+  update jobs set cost_code_budgets = '[1]' where code = 'Q-1';
+  raise exception 'RLS TEST FAILED: budgets saved as a list';
+exception when check_violation then raise notice 'ok  cost code budgets must be an object';
+end $$;
+do $$ begin
+  update jobs set budget_hours = -1 where code = 'Q-1';
+  raise exception 'RLS TEST FAILED: negative budget saved';
+exception when check_violation then raise notice 'ok  budget hours cannot be negative';
+end $$;
+insert into integration_connections (company_id, provider, kind, status, settings)
+values ('10000000-0000-0000-0000-00000000000a', 'coop_quotes', 'apps', 'configured', '{"version": "1"}');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000b1');
+select pg_temp.check('another tenant cannot see the quote-made job', not exists (select 1 from jobs where code = 'Q-1'));
+select pg_temp.check('another tenant cannot see the Quotes link', not exists (select 1 from integration_connections where provider = 'coop_quotes'));
+reset role;
+
 -- ── Server role (used by the timeclock-db Edge Function) ──
 create table public.other_app_data (secret text);
 insert into public.other_app_data values ('not yours');
