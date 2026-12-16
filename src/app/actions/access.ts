@@ -6,7 +6,7 @@ import type { ActionState } from "@/components/action-form";
 import { GATE_COOKIE, gateConfig, gateToken, safeEqual } from "@/lib/auth/access-gate";
 
 export async function unlock(_: ActionState, fd: FormData): Promise<ActionState> {
-  const cfg = gateConfig();
+  const cfg = await gateConfig();
   if (!cfg) return { error: "Access isn't configured on this deployment." };
   const email = String(fd.get("email") ?? "").trim().toLowerCase();
   const password = String(fd.get("password") ?? "");

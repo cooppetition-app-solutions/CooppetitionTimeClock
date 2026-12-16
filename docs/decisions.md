@@ -45,3 +45,13 @@ database, so it has nowhere to receive a push. It asks TimeClock for hours
 when someone opens an accepted quote. A per-company key derived from one
 server secret means no key is stored in either app's database, and replacing
 a key is a counter bump.
+
+## Why settings live in the Adminspace
+
+The owner sets up every Co-oppetition app in one place. TimeClock keeps only
+its `coopapp_` key in Vercel and reads the rest from the Adminspace, where
+they're stored encrypted and sent only to the app holding that key. Vercel
+still wins when a setting is in both, so a setting can be pinned there or
+the Adminspace taken out of the path. Settings Vercel itself reads
+(`CRON_SECRET`) and values built into the pages (`NEXT_PUBLIC_*`) can't
+move.

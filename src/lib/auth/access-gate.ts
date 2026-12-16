@@ -1,10 +1,13 @@
 // Shared-password gate for the hosted demo. One admin email + password,
-// set as Vercel env vars (ACCESS_EMAIL, ACCESS_PASSWORD), guards the whole
+// set in the Adminspace (Admin → Apps → TimeClock settings) or as Vercel env
+// vars (ACCESS_EMAIL, ACCESS_PASSWORD; Vercel wins), guards the whole
 // site; the demo person-picker sits behind it. Runs in middleware (Edge), so
 // it uses Web Crypto only.
 //
 // Replaced by Supabase Auth when the database is connected: delete this
 // file and the matching block in src/middleware.ts.
+
+import { setting } from "../config/settings";
 
 export const GATE_COOKIE = "tc_gate";
 
@@ -14,9 +17,9 @@ export interface GateConfig {
 }
 
 /** null = gate not configured. */
-export function gateConfig(): GateConfig | null {
-  const email = process.env.ACCESS_EMAIL?.trim().toLowerCase();
-  const password = process.env.ACCESS_PASSWORD;
+export async function gateConfig(): Promise<GateConfig | null> {
+  const [rawEmail, password] = await Promise.all([setting("ACCESS_EMAIL"), setting("ACCESS_PASSWORD")]);
+  const email = rawEmail?.trim().toLowerCase();
   return email && password ? { email, password } : null;
 }
 

@@ -19,10 +19,10 @@ scaffolded, and the steps to connect each service.
 | CSV payroll export | **Built.** Works with any payroll service. |
 | Database schema, RLS, storage, realtime | **Live** in Supabase project `cooppetition-portfolio-tracking` (us-east-1), in its own `timeclock` schema. Tested on Postgres 16 first. |
 | Supabase data adapter (`SupabaseRepository`) | **Built and live.** Production runs with `DATA_BACKEND=supabase`; `memory` is still available for local work. |
-| Sign-in (Supabase Auth) | **Stub.** Hosted demo: one admin email + password (`ACCESS_EMAIL` / `ACCESS_PASSWORD`) guards the whole site, then you pick a sample person on `/login`. |
+| Sign-in (Supabase Auth) | **Stub.** Hosted demo: one admin email + password (`ACCESS_EMAIL` / `ACCESS_PASSWORD`) guards the whole site, then you pick a sample person on `/login`. Set in the Adminspace (see Settings below) or in Vercel. |
 | QuickBooks, Wagepoint, Dayforce, ADP | **Scaffolded.** Interface, env var names and a payload preview. No network calls. |
 | SMS, email, push | **Scaffolded.** Deliveries are logged as `not_connected`. |
-| Co-oppetition Quotes link | **Built.** Off until the owner turns it on (Admin → Integrations). Needs `COOP_QUOTES_LINK_SECRET` in Vercel. |
+| Co-oppetition Quotes link | **Built.** Off until the owner turns it on (Admin → Integrations). Needs `COOP_QUOTES_LINK_SECRET`, made in the Adminspace on Save and start (or set in Vercel). |
 | Webhooks, cron jobs, Edge Functions | **Scaffolded.** Routes exist and return 501 / `not_connected`. |
 
 ## Where things are housed
@@ -204,7 +204,7 @@ calls: Quotes sends to it and reads from it.
   company's address (`/api/apps/coop-quotes/<company id>`) and key. The owner
   pastes both into the "Co-oppetition TimeClock" connector in Quotes.
 - **The key** is `tcq_` + HMAC-SHA256 of the company id and a version, with
-  `COOP_QUOTES_LINK_SECRET` (Vercel). Nothing secret is stored. **Replace key**
+  `COOP_QUOTES_LINK_SECRET` (Adminspace or Vercel). Nothing secret is stored. **Replace key**
   bumps the version in `integration_connections.settings`, so the old key
   stops at once. **Turn off** sets the connection to `not_connected`.
 - **`POST …/events`** (Bearer key). `quote.accepted` makes a job with status
@@ -298,7 +298,7 @@ Vercel project `cooppetition-timeclock` (team "Jeff's Projects") deploys
 `main` automatically.
 
 - `src/middleware.ts` sends every request to `/access` until the visitor
-  enters `ACCESS_EMAIL` and `ACCESS_PASSWORD` (Vercel env vars). The
+  enters `ACCESS_EMAIL` and `ACCESS_PASSWORD` (Adminspace or Vercel). The
   deployed site refuses to serve if either is missing. Cron and webhook
   routes skip the gate because they carry their own auth.
 - Data is saved in Supabase, so changes persist across visits and devices.
@@ -313,3 +313,27 @@ Vercel project `cooppetition-timeclock` (team "Jeff's Projects") deploys
 | `npm run typecheck` | TypeScript |
 | `npm run build` | production build |
 | `supabase/tests/rls.test.sql` | tenant isolation, role limits, message visibility, immutable punches, no double-booking, server role fenced to its schema |
+
+## Settings from the Adminspace
+
+`src/lib/config/settings.ts`. The Vercel project needs one setting,
+`COOP_CRM_EVENTS_KEY` (TimeClock's `coopapp_` key from the Co-oppetition
+Adminspace). With it, TimeClock reads these from
+`GET https://app.cooppetition.com/api/apps/settings`, where they're set in
+Admin → Apps → TimeClock settings:
+
+`ACCESS_EMAIL`, `ACCESS_PASSWORD`, `COOP_QUOTES_LINK_SECRET`, `DATA_BACKEND`,
+`TIMECLOCK_DB_URL`, `TIMECLOCK_DB_KEY`.
+
+- A value set in Vercel wins, so any setting can be pinned there.
+- Read through `setting(name)`, never `process.env`, for these names.
+- Kept for a minute. If the Adminspace can't be reached, the last good answer
+  is kept and it tries again 15 seconds later. A cold start with the
+  Adminspace down has no settings: the site answers 503 until it's back.
+- `repo()` looks up Data on each call, so switching to Supabase needs no
+  redeploy.
+- `CRON_SECRET` stays in Vercel: Vercel Cron reads it to call `/api/cron/*`.
+  `NEXT_PUBLIC_*` values stay in Vercel too (they're built into the pages).
+- `COOP_ADMINSPACE_URL` points at another Adminspace (https only; plain http
+  only for localhost outside production), for testing.
+- Admin → Integrations shows whether the link works.
