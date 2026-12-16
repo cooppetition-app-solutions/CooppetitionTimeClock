@@ -22,6 +22,7 @@ scaffolded, and the steps to connect each service.
 | Sign-in (Supabase Auth) | **Stub.** Hosted demo: one admin email + password (`ACCESS_EMAIL` / `ACCESS_PASSWORD`) guards the whole site, then you pick a sample person on `/login`. |
 | QuickBooks, Wagepoint, Dayforce, ADP | **Scaffolded.** Interface, env var names and a payload preview. No network calls. |
 | SMS, email, push | **Scaffolded.** Deliveries are logged as `not_connected`. |
+| Co-oppetition Quotes link | **Built.** Off until the owner turns it on (Admin → Integrations). Needs `COOP_QUOTES_LINK_SECRET` in Vercel. |
 | Webhooks, cron jobs, Edge Functions | **Scaffolded.** Routes exist and return 501 / `not_connected`. |
 
 ## Where things are housed
@@ -193,6 +194,33 @@ only**.
 send in `supabase/functions/notify-dispatch`. It should respect
 `notification_preferences` (on/off and quiet hours) and SMS opt-outs. Shift
 changes already trigger notifications (`schedule-service.ts`).
+
+### Co-oppetition Quotes: `src/lib/services/quotes-link-service.ts`
+
+Asked for by the owner (Quotes ↔ TimeClock link). TimeClock makes no outbound
+calls: Quotes sends to it and reads from it.
+
+- **Turn it on:** Admin → Integrations → Co-oppetition Quotes. That shows the
+  company's address (`/api/apps/coop-quotes/<company id>`) and key. The owner
+  pastes both into the "Co-oppetition TimeClock" connector in Quotes.
+- **The key** is `tcq_` + HMAC-SHA256 of the company id and a version, with
+  `COOP_QUOTES_LINK_SECRET` (Vercel). Nothing secret is stored. **Replace key**
+  bumps the version in `integration_connections.settings`, so the old key
+  stops at once. **Turn off** sets the connection to `not_connected`.
+- **`POST …/events`** (Bearer key). `quote.accepted` makes a job with status
+  `needs_site` (no lat/lng; nobody can clock in), its quoted hours as
+  `jobs.budget_hours`, and a budget per kind of work in
+  `jobs.cost_code_budgets` (cost codes are matched by name or created). The
+  quote id is kept in `external_ids` (provider `coop_quotes`, entity `job`),
+  so sending the same quote again updates that job. Other events are accepted
+  and ignored (202).
+- **`GET …/hours?quote=<id>`** (same key). Approved hours on that job to date,
+  per cost code, against the quoted hours, with `ok` / `near` (80%) / `over`
+  (100%). Only approved or exported timesheets count.
+- **Pin the site:** the job page shows a banner; saving a latitude and
+  longitude moves the job to active (`job.pin_site` in the audit log). The
+  database enforces it: a job without a pin can only be `needs_site`.
+- The job page shows **Quoted vs actual hours** whenever a job has a budget.
 
 ### Background jobs
 

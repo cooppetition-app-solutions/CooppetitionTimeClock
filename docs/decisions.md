@@ -37,3 +37,11 @@ Splitting daily totals after the fact puts overtime on the wrong job or
 cost code when a worker moves between jobs in a day. Charging each segment
 against running daily and weekly counters puts it on the hours actually
 worked past the threshold.
+
+## Why Quotes pulls hours instead of TimeClock pushing them
+
+Co-oppetition Quotes keeps its workspaces in the browser and has no server
+database, so it has nowhere to receive a push. It asks TimeClock for hours
+when someone opens an accepted quote. A per-company key derived from one
+server secret means no key is stored in either app's database, and replacing
+a key is a counter bump.

@@ -49,6 +49,7 @@ const toJob = (r: Row): Job => ({
   id: r.id, companyId: r.company_id, name: r.name, code: r.code, address: r.address, lat: r.lat, lng: r.lng,
   geofenceRadiusM: r.geofence_radius_m, geofenceEnforcement: r.geofence_enforcement, requireQr: r.require_qr, qrToken: r.qr_token,
   offlineMode: r.offline_mode, gpsMode: r.gps_mode, labourRuleOverride: r.labour_rule_override, foremanIds: r.foreman_ids ?? [], status: r.status,
+  budgetHours: r.budget_hours == null ? null : Number(r.budget_hours), costCodeBudgets: r.cost_code_budgets ?? {},
 });
 
 const toShift = (r: Row): Shift => ({
@@ -183,9 +184,11 @@ export class SupabaseRepository implements Repository {
     await batch([
       {
         text: `insert into jobs (id, company_id, name, code, address, lat, lng, geofence_radius_m, geofence_enforcement, require_qr, qr_token,
-          offline_mode, gps_mode, labour_rule_override, status) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
+          offline_mode, gps_mode, labour_rule_override, status, budget_hours, cost_code_budgets)
+          values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17::jsonb)`,
         params: [id, input.companyId, input.name, input.code, input.address, input.lat, input.lng, input.geofenceRadiusM, input.geofenceEnforcement,
-          input.requireQr, input.qrToken, input.offlineMode, input.gpsMode, input.labourRuleOverride, input.status],
+          input.requireQr, input.qrToken, input.offlineMode, input.gpsMode, input.labourRuleOverride, input.status,
+          input.budgetHours, JSON.stringify(input.costCodeBudgets ?? {})],
       },
       { text: `insert into job_foremen (job_id, profile_id) select $1, unnest($2::uuid[])`, params: [id, input.foremanIds] },
     ]);
@@ -193,10 +196,12 @@ export class SupabaseRepository implements Repository {
   }
   async updateJob(id: string, patch: Parameters<Repository["updateJob"]>[1]) {
     const queries = [];
-    const set = setClause(patch, {
+    const flat = { ...patch, costCodeBudgets: patch.costCodeBudgets === undefined ? undefined : JSON.stringify(patch.costCodeBudgets) };
+    const set = setClause(flat, {
       name: "name", code: "code", address: "address", lat: "lat", lng: "lng", geofenceRadiusM: "geofence_radius_m",
       geofenceEnforcement: "geofence_enforcement", requireQr: "require_qr", qrToken: "qr_token", offlineMode: "offline_mode",
       gpsMode: "gps_mode", labourRuleOverride: "labour_rule_override", status: "status",
+      budgetHours: "budget_hours", costCodeBudgets: "cost_code_budgets",
     }, 2);
     if (set.sql) queries.push({ text: `update jobs set ${set.sql} where id = $1`, params: [id, ...set.params] });
     if (patch.foremanIds) {
@@ -289,6 +294,20 @@ export class SupabaseRepository implements Repository {
     const r = first(await query(`${TIMESHEET_SELECT} where t.company_id = $1 and t.profile_id = $2 and t.period_start = $3`, [companyId, userId, periodStart]));
     return r && toTimesheet(r);
   }
+  async listTimesheetsSince(companyId: string, fromPeriodStart: string) {
+    return (await query(`${TIMESHEET_SELECT} where t.company_id = $1 and t.period_start >= $2`, [companyId, fromPeriodStart])).map(toTimesheet);
+  }
+  async findLocalId(companyId: string, provider: string, entity: string, externalId: string) {
+    const r = first(await query(`select local_id from external_ids where company_id = $1 and provider = $2 and entity = $3 and external_id = $4 limit 1`, [companyId, provider, entity, externalId]));
+    return r ? (r.local_id as string) : null;
+  }
+  async setExternalId(input: Parameters<Repository["setExternalId"]>[0]) {
+    await query(
+      `insert into external_ids (company_id, provider, entity, local_id, external_id) values ($1,$2,$3,$4,$5)
+       on conflict (company_id, provider, entity, local_id) do update set external_id = excluded.external_id`,
+      [input.companyId, input.provider, input.entity, input.localId, input.externalId],
+    );
+  }
   async listTimesheets(companyId: string, periodStart: string) {
     return (await query(`${TIMESHEET_SELECT} where t.company_id = $1 and t.period_start = $2`, [companyId, periodStart])).map(toTimesheet);
   }
@@ -368,6 +387,15 @@ export class SupabaseRepository implements Repository {
   async listIntegrationConnections(companyId: string) {
     return (await query(`select id, company_id, provider, kind, status, settings from integration_connections where company_id = $1`, [companyId]))
       .map((r): IntegrationConnection => ({ id: r.id, companyId: r.company_id, provider: r.provider, kind: r.kind, status: r.status, settings: r.settings }));
+  }
+  async saveIntegrationConnection(input: Parameters<Repository["saveIntegrationConnection"]>[0]) {
+    const r = must(await query(
+      `insert into integration_connections (company_id, provider, kind, status, settings, connected_at) values ($1,$2,$3,$4,$5::jsonb, now())
+       on conflict (company_id, provider) do update set kind = excluded.kind, status = excluded.status, settings = excluded.settings, connected_at = now()
+       returning id, company_id, provider, kind, status, settings`,
+      [input.companyId, input.provider, input.kind, input.status, JSON.stringify(input.settings)],
+    ), "Integration connection");
+    return { id: r.id, companyId: r.company_id, provider: r.provider, kind: r.kind, status: r.status, settings: r.settings };
   }
   async recordPayrollExport(input: NewRecord<PayrollExport>) {
     const r = must(await query(
