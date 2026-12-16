@@ -10,11 +10,11 @@ export async function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
   if (OPEN.some((r) => r.test(pathname))) return NextResponse.next();
 
-  const cfg = gateConfig();
+  const cfg = await gateConfig();
   if (!cfg) {
     // Local dev runs open. A deployed site never runs open by accident.
     if (process.env.NODE_ENV !== "production") return NextResponse.next();
-    return new NextResponse("Access is not configured. Set ACCESS_EMAIL and ACCESS_PASSWORD in the Vercel project.", { status: 503 });
+    return new NextResponse("Access is not configured. Set the sign-in email and password in the Co-oppetition Adminspace (Admin → Apps → TimeClock settings) and put TimeClock's key in Vercel as COOP_CRM_EVENTS_KEY. If they are set, the Adminspace couldn't be reached; try again in a minute.", { status: 503 });
   }
 
   const cookie = req.cookies.get(GATE_COOKIE)?.value ?? "";

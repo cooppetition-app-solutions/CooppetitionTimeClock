@@ -21,9 +21,9 @@ describe("Co-oppetition Quotes link (service, memory data)", () => {
     const worker = (await repo().getUser("u-tyler"))!;
     expect((await svc.setQuotesLink(worker, company, "on")).ok).toBe(false);
 
-    expect(await svc.checkLinkKey(company.id, svc.linkKey(company.id, "1"))).toBeNull(); // still off
+    expect(await svc.checkLinkKey(company.id, (await svc.linkKey(company.id, "1")))).toBeNull(); // still off
     expect((await svc.setQuotesLink(owner, company, "on")).ok).toBe(true);
-    const key = svc.linkKey(company.id, "1")!;
+    const key = (await svc.linkKey(company.id, "1"))!;
     expect(key.startsWith("tcq_")).toBe(true);
     expect(await svc.checkLinkKey(company.id, key)).not.toBeNull();
     expect(await svc.checkLinkKey("co-ridgeview", key)).toBeNull(); // another company's address
@@ -31,7 +31,7 @@ describe("Co-oppetition Quotes link (service, memory data)", () => {
 
     await svc.setQuotesLink(owner, company, "replace");
     expect(await svc.checkLinkKey(company.id, key)).toBeNull(); // the old key stops at once
-    expect(await svc.checkLinkKey(company.id, svc.linkKey(company.id, "2"))).not.toBeNull();
+    expect(await svc.checkLinkKey(company.id, (await svc.linkKey(company.id, "2")))).not.toBeNull();
   });
 
   it("turns an accepted quote into a job waiting for its site, with budgets per kind of work", async () => {

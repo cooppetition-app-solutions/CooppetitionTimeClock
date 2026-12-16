@@ -1,4 +1,5 @@
 import { lock } from "@/app/actions/access";
+import { gateConfig } from "@/lib/auth/access-gate";
 import { demoSignIn } from "@/app/actions/auth";
 import { repo } from "@/lib/data";
 import { ROLE_LABELS, type Role } from "@/lib/domain/types";
@@ -7,6 +8,7 @@ const ORDER: Role[] = ["owner_admin", "office_payroll", "foreman", "employee"];
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const { next } = await searchParams;
+  const gated = Boolean(await gateConfig());
   const companies = await repo().listCompanies();
   const users = (await Promise.all(companies.map((c) => repo().listUsers(c.id)))).flat();
 
@@ -48,7 +50,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </section>
       ))}
 
-      {process.env.ACCESS_EMAIL && (
+      {gated && (
         <form action={lock} className="mt-10 text-center">
           <button className="text-sm font-semibold text-stone-500 underline">Sign out of the demo environment</button>
         </form>

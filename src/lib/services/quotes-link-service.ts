@@ -6,10 +6,12 @@ import "server-only";
 // Quotes asks for approved hours on the job to show quoted vs actual.
 //
 // The key is derived, not stored: HMAC of the company id with
-// COOP_QUOTES_LINK_SECRET (Vercel), so nothing secret is in the database.
+// COOP_QUOTES_LINK_SECRET (set in the Adminspace, or in Vercel), so nothing
+// secret is in TimeClock's database.
 // "Replace key" bumps a version in the connection's settings.
 
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { setting } from "../config/settings";
 import { repo } from "../data";
 import { periodFor, type Period } from "../domain/pay-period";
 import { can } from "../domain/permissions";
@@ -24,16 +26,16 @@ export const QUOTES_PROVIDER = "coop_quotes";
 export type QuotesLink = { on: boolean; connection: IntegrationConnection | null; version: string; configured: boolean };
 
 /** True when the server has the secret the keys are made from. */
-export const linkConfigured = () => Boolean(process.env.COOP_QUOTES_LINK_SECRET);
+export const linkConfigured = async () => Boolean(await setting("COOP_QUOTES_LINK_SECRET"));
 
 export async function getQuotesLink(companyId: string): Promise<QuotesLink> {
   const connection = (await repo().listIntegrationConnections(companyId)).find((c) => c.provider === QUOTES_PROVIDER) ?? null;
-  return { on: connection?.status === "configured", connection, version: connection?.settings.version ?? "1", configured: linkConfigured() };
+  return { on: connection?.status === "configured", connection, version: connection?.settings.version ?? "1", configured: await linkConfigured() };
 }
 
 /** This company's key for Quotes. Null when the server secret isn't set. */
-export function linkKey(companyId: string, version: string): string | null {
-  const secret = process.env.COOP_QUOTES_LINK_SECRET;
+export async function linkKey(companyId: string, version: string): Promise<string | null> {
+  const secret = await setting("COOP_QUOTES_LINK_SECRET");
   if (!secret) return null;
   return "tcq_" + createHmac("sha256", secret).update(`coop-quotes:v${version}:${companyId}`).digest("base64url");
 }
@@ -44,7 +46,7 @@ export async function checkLinkKey(companyId: string, bearer: string | null): Pr
   const company = await repo().getCompany(companyId);
   if (!company) return null;
   const link = await getQuotesLink(company.id);
-  const expected = link.on ? linkKey(company.id, link.version) : null;
+  const expected = link.on ? await linkKey(company.id, link.version) : null;
   if (!expected) return null;
   const a = Buffer.from(bearer), b = Buffer.from(expected);
   return a.length === b.length && timingSafeEqual(a, b) ? { company, link } : null;
