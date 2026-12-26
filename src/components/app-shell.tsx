@@ -85,11 +85,11 @@ export function AppShell({ session, unread, children }: { session: Session; unre
           </nav>
         )}
         <OfflineSync />
-        <main className={`mx-auto w-full max-w-6xl flex-1 px-4 py-5 ${fieldOnly ? "pb-24" : ""}`}>{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5">{children}</main>
       </div>
 
       {fieldOnly && (
-        <nav className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-4 border-t border-stone-200 bg-white pb-[env(safe-area-inset-bottom)]">
+        <nav className="tabbar fixed inset-x-0 bottom-0 z-10 grid grid-cols-4 border-t border-stone-200 bg-white pb-[env(safe-area-inset-bottom)]">
           {MY.map((i) => (
             <NavLink key={i.href} href={i.href} tab badge={i.href === "/me/messages" ? unread : 0}>{i.label}</NavLink>
           ))}
