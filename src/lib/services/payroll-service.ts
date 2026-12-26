@@ -5,6 +5,7 @@ import type { Period } from "../domain/pay-period";
 import type { Company, User } from "../domain/types";
 import { getPayrollProvider } from "../integrations/payroll/registry";
 import type { PayrollBatch, PayrollExportResult, PayrollRow } from "../integrations/payroll/types";
+import { syncPeopleToCrm } from "./crm-sync-service";
 import { hoursForUser } from "./hours-service";
 import { fail, type Result } from "./scope";
 import { markExported } from "./timesheet-service";
@@ -67,5 +68,8 @@ export async function runPayrollExport(company: Company, actor: User, providerKe
     createdAt: new Date().toISOString(), status: result.status, rowCount: batch.rows.length,
   });
   if (result.status === "succeeded") await markExported(company, actor, userIds, period);
+  if (result.status === "succeeded") {
+    await syncPeopleToCrm(company, [actor], [`Sent approved hours for ${period.start} to ${period.end} to ${provider.name} (${batch.rows.length} rows).`]);
+  }
   return { ok: true, result };
 }

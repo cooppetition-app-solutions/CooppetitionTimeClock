@@ -1,4 +1,7 @@
+import { ActionForm } from "@/components/action-form";
 import { Badge, PageHeader, Section } from "@/components/ui";
+import { connectAdminspace, syncAdminspacePeople } from "@/app/actions/adminspace";
+import { ADMINSPACE_ENV, adminspaceReady } from "@/lib/integrations/adminspace/client";
 import { requireCap } from "@/lib/auth/session";
 import { MESSAGING_CHANNELS } from "@/lib/integrations/messaging/channels";
 import { PAYROLL_PROVIDERS } from "@/lib/integrations/payroll/registry";
@@ -25,6 +28,22 @@ export default async function Integrations() {
   return (
     <div>
       <PageHeader title="Integrations" subtitle="Where each outside service plugs in. Connections are scaffolded, not live. See docs/ARCHITECTURE.md for the hookup steps." />
+
+      <Section title="Co-oppetition Adminspace">
+        <div className="card space-y-3">
+          <div className="flex items-center justify-between gap-2"><span className="font-bold">Contacts &amp; pipeline</span>{adminspaceReady() ? <Badge tone="green">Connected</Badge> : <Badge tone="amber">Not connected</Badge>}</div>
+          <p className="text-sm text-stone-600">
+            Owners, office staff and foremen are kept as contacts in your Co-oppetition client portal, tagged by role and job site, with people added, role changes and payroll exports on their timeline.
+            Field crews, hours, pay rates, PINs and locations never leave TimeClock.
+          </p>
+          <p className="text-xs text-stone-500">Connect once to file this company with Co-oppetition. After it&apos;s linked to your client portal with Contacts &amp; pipeline on, Sync people sends everyone; changes after that go on their own.</p>
+          <EnvList vars={[...ADMINSPACE_ENV]} />
+          <div className="flex flex-wrap gap-2">
+            <ActionForm action={connectAdminspace}><button className="btn-primary">Connect company</button></ActionForm>
+            <ActionForm action={syncAdminspacePeople}><button className="btn-ghost">Sync people</button></ActionForm>
+          </div>
+        </div>
+      </Section>
 
       <Section title="Payroll">
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">

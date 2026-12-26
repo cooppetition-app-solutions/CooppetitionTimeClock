@@ -7,7 +7,9 @@ import type { ActionState } from "@/components/action-form";
 import { requireCap } from "@/lib/auth/session";
 import { repo } from "@/lib/data";
 import { LABOUR_RULE_PRESETS } from "@/lib/domain/labour-rules";
-import type { Role } from "@/lib/domain/types";
+import { ROLE_LABELS, type Role } from "@/lib/domain/types";
+import { personChangeLine } from "@/lib/domain/crm-sync";
+import { syncPeopleToCrm } from "@/lib/services/crm-sync-service";
 import { createShift, deleteShift } from "@/lib/services/schedule-service";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -123,6 +125,7 @@ export async function addPerson(_: ActionState, fd: FormData): Promise<ActionSta
     hourlyRate: num(fd, "hourlyRate"), payrollExternalId: str(fd, "payrollExternalId") || null, active: true, locationConsentAt: null,
   });
   await audit(company.id, user.id, "user.create", "user", created.id, null, { ...created, kioskPin: "****" });
+  await syncPeopleToCrm(company, [created], [`Added to TimeClock as ${ROLE_LABELS[created.role]}.`]);
   // Production: also send the Supabase Auth invite (SMS code or email link) here.
   return saved(`${created.name} added. In production they'd get an invite by text or email.`);
 }
@@ -142,6 +145,9 @@ export async function editPerson(_: ActionState, fd: FormData): Promise<ActionSt
     active: fd.get("active") === "on", ...(pin ? { kioskPin: pin } : {}),
   });
   await audit(company.id, user.id, "user.update", "user", target.id, { ...target, kioskPin: "****" }, { ...after, kioskPin: "****" });
+  const line = personChangeLine(target, after);
+  // An inactive person isn't sent, so their last line is sent as they were.
+  await syncPeopleToCrm(company, [after.active ? after : target], line ? [line] : []);
   return saved(`${after.name} saved.`);
 }
 

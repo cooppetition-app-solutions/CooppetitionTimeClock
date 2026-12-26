@@ -133,3 +133,54 @@ describe("rules and permissions", () => {
     expect(can("foreman", "settings.manage")).toBe(false);
   });
 });
+
+// ── CRM sync (Co-oppetition Adminspace) ───────────────────────────────────
+import { crmPerson, inCrm, personChangeLine, signupEvent, splitName } from "./crm-sync";
+import type { Job, User } from "./types";
+
+describe("CRM sync", () => {
+  const base: User = {
+    id: "u1", companyId: "c1", name: "Marco De Luca Bianchi", email: " Marco@Example.com ", phone: "416-555-0101", role: "foreman",
+    kioskPin: "1234", hourlyRate: 42, payrollExternalId: "P1", active: true, locationConsentAt: null,
+  };
+  const job = (id: string, extra: Partial<Job> = {}): Job => ({
+    id, companyId: "c1", name: `Site ${id}`, code: id, address: "", lat: 0, lng: 0, geofenceRadiusM: 100, geofenceEnforcement: "flag",
+    requireQr: false, qrToken: "t", offlineMode: "queue", gpsMode: null, labourRuleOverride: null, foremanIds: ["u1"], status: "active", ...extra,
+  });
+
+  it("sends owners, office and foremen, never crews or inactive people", () => {
+    expect(inCrm(base)).toBe(true);
+    expect(inCrm({ ...base, role: "employee" })).toBe(false);
+    expect(inCrm({ ...base, active: false })).toBe(false);
+    expect(inCrm({ ...base, email: "" })).toBe(false);
+  });
+
+  it("maps a foreman with their open sites and no pay data", () => {
+    const p = crmPerson(base, [job("a"), job("b", { status: "complete" }), job("c", { foremanIds: [] }), job("d", { companyId: "other" })], ["Added."]);
+    expect(p).toEqual({
+      email: "marco@example.com", first_name: "Marco De Luca", last_name: "Bianchi", phone: "416-555-0101",
+      title: "Foreman", role: "Foreman", locations: ["Site a"], activity: ["Added."],
+    });
+    expect(JSON.stringify(p)).not.toMatch(/1234|42|P1/);
+    expect(crmPerson({ ...base, role: "employee" }, [])).toBeNull();
+  });
+
+  it("splits names", () => {
+    expect(splitName("Cher")).toEqual({ first_name: "Cher" });
+    expect(splitName("  ")).toEqual({});
+  });
+
+  it("describes changes the CRM cares about", () => {
+    expect(personChangeLine(base, { ...base, role: "office_payroll" })).toBe("Role changed from Foreman to Office / Payroll.");
+    expect(personChangeLine(base, { ...base, active: false })).toBe("Marked inactive in TimeClock.");
+    expect(personChangeLine({ ...base, active: false }, base)).toBe("Active again in TimeClock as Foreman.");
+    expect(personChangeLine(base, base)).toBeNull();
+  });
+
+  it("builds a sign-up event keyed by the company", () => {
+    expect(signupEvent({ id: "c1", name: "Reyes Build" }, { name: "Dana Reyes", email: "Dana@x.co", phone: null })).toEqual({
+      type: "signup", event_id: "timeclock-signup:c1",
+      customer: { external_id: "c1", company_name: "Reyes Build", email: "dana@x.co", first_name: "Dana", last_name: "Reyes" },
+    });
+  });
+});

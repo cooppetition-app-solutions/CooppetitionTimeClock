@@ -21,6 +21,7 @@ scaffolded, and the steps to connect each service.
 | Supabase data adapter (`SupabaseRepository`) | **Built and live.** Production runs with `DATA_BACKEND=supabase`; `memory` is still available for local work. |
 | Sign-in (Supabase Auth) | **Stub.** Hosted demo: one admin email + password (`ACCESS_EMAIL` / `ACCESS_PASSWORD`) guards the whole site, then you pick a sample person on `/login`. |
 | QuickBooks, Wagepoint, Dayforce, ADP | **Scaffolded.** Interface, env var names and a payload preview. No network calls. |
+| Co-oppetition Adminspace CRM | **Built, off until set.** Owners, office and foremen become contacts in the customer's client portal (`ADMINSPACE_URL`, `ADMINSPACE_APP_KEY`). |
 | SMS, email, push | **Scaffolded.** Deliveries are logged as `not_connected`. |
 | Webhooks, cron jobs, Edge Functions | **Scaffolded.** Routes exist and return 501 / `not_connected`. |
 
@@ -149,6 +150,24 @@ notice to employees; Ontario employers with 25 or more staff need an
 electronic monitoring policy.
 
 ## Integrations
+
+### Co-oppetition Adminspace (CRM): `src/lib/integrations/adminspace/`
+
+TimeClock keeps its own database. The Co-oppetition Adminspace is told about the
+people a customer manages a relationship with, following the Adminspace's
+`app-crm-connector` skill ("Standalone apps"):
+
+| When | Call | What lands in the Adminspace |
+| --- | --- | --- |
+| Integrations → **Connect company** | `POST /api/crm/events` (`signup`, `event_id timeclock-signup:<company id>`) | The company and its TimeClock subscription in Jeff's CRM, keyed by the company id |
+| Integrations → **Sync people**, a person added or edited, a payroll export | `POST /api/apps/people` | Owners, office / payroll and foremen as contacts in the customer's own Contacts & pipeline (source `timeclock`, tags: role and job sites), with a timeline line |
+
+Rules (`src/lib/domain/crm-sync.ts`, tested): field crews, inactive people,
+hours, pay rates, PINs, payroll ids and GPS never leave TimeClock. Calls use
+TimeClock's app key (`coopapp_...`, Adminspace → Settings → Products & apps),
+time out after 5 s, never throw, and do nothing until both env vars are set.
+The Adminspace files people only when the subscription is on, the CRM company
+is linked to a client portal, and that portal has Contacts & pipeline on.
 
 ### Payroll: `src/lib/integrations/payroll/`
 
