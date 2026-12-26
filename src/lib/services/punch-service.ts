@@ -88,8 +88,8 @@ export async function recordPunch(input: PunchInput): Promise<Result<{ punch: Pu
   const gps = input.gps ?? null;
   if (gps) {
     const g = checkGeofence(job, gps);
-    distanceM = g.distanceM;
-    withinGeofence = g.within;
+    distanceM = g?.distanceM ?? null;
+    withinGeofence = g?.within ?? null;
   }
   if (input.source === "phone") {
     if (job.geofenceEnforcement === "block") {
@@ -174,7 +174,7 @@ export async function recordLocationPing(input: { actor: User; company: Company;
   if ((job.gpsMode ?? input.company.gpsModeDefault) !== "continuous") return fail("Continuous tracking is off for this job.");
   const state = clockState(await r.listPunches(input.company.id, { userId: input.actor.id, from: addDays(new Date().toISOString().slice(0, 10), -2) }));
   if (state.status === "out" || state.jobId !== job.id) return fail("Not clocked in on this job.");
-  await r.createLocationPing({ companyId: input.company.id, userId: input.actor.id, jobId: job.id, at: new Date().toISOString(), gps: input.gps, withinGeofence: checkGeofence(job, input.gps).within });
+  await r.createLocationPing({ companyId: input.company.id, userId: input.actor.id, jobId: job.id, at: new Date().toISOString(), gps: input.gps, withinGeofence: checkGeofence(job, input.gps)?.within ?? false });
   return { ok: true };
 }
 

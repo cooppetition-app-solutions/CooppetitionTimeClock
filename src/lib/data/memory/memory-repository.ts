@@ -11,6 +11,7 @@ const g = globalThis as unknown as { __timeclockStore?: Store };
 
 function store(): Store {
   if (!g.__timeclockStore) g.__timeclockStore = buildSeed();
+  g.__timeclockStore.externalIds ??= []; // a store from before external ids were kept (hot reload)
   return g.__timeclockStore;
 }
 
@@ -122,6 +123,17 @@ export class MemoryRepository implements Repository {
   async getTimesheet(companyId: string, userId: string, periodStart: string) {
     return clone(store().timesheets.find((t) => t.companyId === companyId && t.userId === userId && t.periodStart === periodStart) ?? null);
   }
+  async listTimesheetsSince(companyId: string, fromPeriodStart: string) {
+    return clone(store().timesheets.filter((t) => t.companyId === companyId && t.periodStart >= fromPeriodStart));
+  }
+  async findLocalId(companyId: string, provider: string, entity: string, externalId: string) {
+    return store().externalIds.find((x) => x.companyId === companyId && x.provider === provider && x.entity === entity && x.externalId === externalId)?.localId ?? null;
+  }
+  async setExternalId(input: Parameters<Repository["setExternalId"]>[0]) {
+    const s = store();
+    s.externalIds = s.externalIds.filter((x) => !(x.companyId === input.companyId && x.provider === input.provider && x.entity === input.entity && x.localId === input.localId));
+    s.externalIds.push({ ...input });
+  }
   async listTimesheets(companyId: string, periodStart: string) {
     return clone(store().timesheets.filter((t) => t.companyId === companyId && t.periodStart === periodStart));
   }
@@ -180,6 +192,14 @@ export class MemoryRepository implements Repository {
 
   async listIntegrationConnections(companyId: string) {
     return clone(store().integrationConnections.filter((c) => c.companyId === companyId));
+  }
+  async saveIntegrationConnection(input: Parameters<Repository["saveIntegrationConnection"]>[0]) {
+    const s = store();
+    const found = s.integrationConnections.find((c) => c.companyId === input.companyId && c.provider === input.provider);
+    if (found) { Object.assign(found, { kind: input.kind, status: input.status, settings: input.settings }); return clone(found); }
+    const c = { ...input, id: id() };
+    s.integrationConnections.push(c);
+    return clone(c);
   }
   async recordPayrollExport(input: Parameters<Repository["recordPayrollExport"]>[0]) {
     const e = { ...input, id: id() };

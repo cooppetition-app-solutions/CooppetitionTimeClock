@@ -64,8 +64,9 @@ export interface Job {
   name: string;
   code: string;
   address: string;
-  lat: number;
-  lng: number;
+  /** Map pin. Null only while status is "needs_site" (a job made from a quote, not pinned yet). */
+  lat: number | null;
+  lng: number | null;
   geofenceRadiusM: number;
   geofenceEnforcement: GeofenceEnforcement;
   requireQr: boolean;
@@ -76,8 +77,15 @@ export interface Job {
   /** null = inherit company rule set. */
   labourRuleOverride: string | null;
   foremanIds: string[];
-  status: "active" | "on_hold" | "complete";
+  /** needs_site: made from an accepted quote; nobody can clock in until the site is pinned. */
+  status: JobStatus;
+  /** Quoted labour hours for the whole job (from Co-oppetition Quotes). Null = no budget. */
+  budgetHours: number | null;
+  /** Quoted hours per cost code id. Empty = no per-code budget. */
+  costCodeBudgets: Record<string, number>;
 }
+
+export type JobStatus = "active" | "on_hold" | "complete" | "needs_site";
 
 export interface CostCode {
   id: string;
@@ -196,7 +204,7 @@ export interface MessageDelivery {
   readAt: string | null;
 }
 
-export type IntegrationKind = "payroll" | "messaging";
+export type IntegrationKind = "payroll" | "messaging" | "apps";
 
 export interface IntegrationConnection {
   id: string;

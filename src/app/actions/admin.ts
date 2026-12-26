@@ -7,7 +7,9 @@ import type { ActionState } from "@/components/action-form";
 import { requireCap } from "@/lib/auth/session";
 import { repo } from "@/lib/data";
 import { LABOUR_RULE_PRESETS } from "@/lib/domain/labour-rules";
-import type { Role } from "@/lib/domain/types";
+import { ROLE_LABELS, type Role } from "@/lib/domain/types";
+import { personChangeLine } from "@/lib/domain/crm-sync";
+import { syncPeopleToCrm } from "@/lib/services/crm-sync-service";
 import { createShift, deleteShift } from "@/lib/services/schedule-service";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -48,8 +50,8 @@ const JobFields = z.object({
   name: z.string().min(2, "Name is required."),
   code: z.string().min(1, "Job code is required."),
   address: z.string().min(3, "Address is required."),
-  lat: z.coerce.number().min(-90).max(90),
-  lng: z.coerce.number().min(-180).max(180),
+  lat: z.coerce.number().min(-90, "Latitude is between -90 and 90.").max(90, "Latitude is between -90 and 90."),
+  lng: z.coerce.number().min(-180, "Longitude is between -180 and 180.").max(180, "Longitude is between -180 and 180."),
   geofenceRadiusM: z.coerce.number().int().min(25).max(5000),
 });
 
@@ -60,6 +62,7 @@ export async function addJob(_: ActionState, fd: FormData): Promise<ActionState>
   const job = await repo().createJob({
     companyId: company.id, ...parsed.data, geofenceEnforcement: "flag", requireQr: false, qrToken: crypto.randomUUID().replace(/-/g, ""),
     offlineMode: "queue", gpsMode: null, labourRuleOverride: null, foremanIds: fd.getAll("foremanIds").map(String), status: "active",
+    budgetHours: null, costCodeBudgets: {},
   });
   await audit(company.id, user.id, "job.create", "job", job.id, null, job);
   redirect(`/admin/jobs/${job.id}`);
@@ -69,19 +72,25 @@ export async function editJob(_: ActionState, fd: FormData): Promise<ActionState
   const { user, company } = await requireCap("jobs.manage");
   const job = await repo().getJob(str(fd, "jobId"));
   if (!job || job.companyId !== company.id) return { error: "Job not found." };
-  const parsed = JobFields.safeParse(Object.fromEntries(fd));
+  // A job made from a quote has no map pin yet. Its first save with a pin switches it on.
+  const unpinned = job.status === "needs_site";
+  const fields = Object.fromEntries(fd);
+  if (unpinned && !str(fd, "lat") && !str(fd, "lng")) return { error: "Pin the site first: enter its latitude and longitude (find them on the map)." };
+  if (!str(fd, "lat") || !str(fd, "lng")) return { error: "Enter both latitude and longitude." };
+  const parsed = JobFields.safeParse(fields);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const override = str(fd, "labourRuleOverride");
+  const chosen = str(fd, "status");
   const after = await repo().updateJob(job.id, {
     ...parsed.data,
     geofenceEnforcement: str(fd, "geofenceEnforcement") === "block" ? "block" : "flag",
     requireQr: fd.get("requireQr") === "on",
     labourRuleOverride: override && LABOUR_RULE_PRESETS[override] ? override : null,
     foremanIds: fd.getAll("foremanIds").map(String),
-    status: (["active", "on_hold", "complete"].includes(str(fd, "status")) ? str(fd, "status") : "active") as "active",
+    status: (["active", "on_hold", "complete"].includes(chosen) ? chosen : "active") as "active",
   });
-  await audit(company.id, user.id, "job.update", "job", job.id, job, after);
-  return saved("Job saved.");
+  await audit(company.id, user.id, unpinned ? "job.pin_site" : "job.update", "job", job.id, job, after);
+  return saved(unpinned ? "Site pinned. Crews can clock in on this job now." : "Job saved.");
 }
 
 export async function rotateQr(fd: FormData) {
@@ -123,6 +132,7 @@ export async function addPerson(_: ActionState, fd: FormData): Promise<ActionSta
     hourlyRate: num(fd, "hourlyRate"), payrollExternalId: str(fd, "payrollExternalId") || null, active: true, locationConsentAt: null,
   });
   await audit(company.id, user.id, "user.create", "user", created.id, null, { ...created, kioskPin: "****" });
+  await syncPeopleToCrm(company, [created], [`Added to TimeClock as ${ROLE_LABELS[created.role]}.`]);
   // Production: also send the Supabase Auth invite (SMS code or email link) here.
   return saved(`${created.name} added. In production they'd get an invite by text or email.`);
 }
@@ -142,6 +152,9 @@ export async function editPerson(_: ActionState, fd: FormData): Promise<ActionSt
     active: fd.get("active") === "on", ...(pin ? { kioskPin: pin } : {}),
   });
   await audit(company.id, user.id, "user.update", "user", target.id, { ...target, kioskPin: "****" }, { ...after, kioskPin: "****" });
+  const line = personChangeLine(target, after);
+  // An inactive person isn't sent, so their last line is sent as they were.
+  await syncPeopleToCrm(company, [after.active ? after : target], line ? [line] : []);
   return saved(`${after.name} saved.`);
 }
 

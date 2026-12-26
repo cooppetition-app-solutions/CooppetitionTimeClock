@@ -4,6 +4,7 @@ import { allowedNext, buildSegments, clockState, computeHours } from "./hours";
 import { getRuleSet, LABOUR_RULE_PRESETS } from "./labour-rules";
 import { periodFor } from "./pay-period";
 import { can } from "./permissions";
+import { budgetState, hoursByCostCode, jobDraftFromQuote, newCostCodeCode, planCostCodes } from "./quotes-link";
 import { localDate, startOfWeek, zonedTimeToUtc } from "./time";
 import type { Punch, PunchType } from "./types";
 
@@ -44,8 +45,11 @@ describe("geofence", () => {
     expect(Math.round(distanceMetres(site, { lat: 43.6542, lng: -79.3832 }))).toBe(111);
   });
   it("is inside when accuracy circle overlaps the fence", () => {
-    expect(checkGeofence(site, { lat: 43.6552, lng: -79.3832, accuracyM: 80 }).within).toBe(true);
-    expect(checkGeofence(site, { lat: 43.6600, lng: -79.3832, accuracyM: 20 }).within).toBe(false);
+    expect(checkGeofence(site, { lat: 43.6552, lng: -79.3832, accuracyM: 80 })?.within).toBe(true);
+    expect(checkGeofence(site, { lat: 43.6600, lng: -79.3832, accuracyM: 20 })?.within).toBe(false);
+  });
+  it("checks nothing while the site isn't pinned", () => {
+    expect(checkGeofence({ lat: null, lng: null, geofenceRadiusM: 150 }, { lat: 43.6, lng: -79.4, accuracyM: 10 })).toBeNull();
   });
 });
 
@@ -131,5 +135,105 @@ describe("rules and permissions", () => {
     expect(can("office_payroll", "payroll.export")).toBe(true);
     expect(can("foreman", "timesheet.approve.crew")).toBe(true);
     expect(can("foreman", "settings.manage")).toBe(false);
+  });
+});
+
+describe("Co-oppetition Quotes link", () => {
+  const accepted = {
+    event: "quote.accepted",
+    quote: { id: "q_7f3a9c21", number: "Q-1042", title: "  Deck rebuild  " },
+    client: { name: "Dana Lee", address: "12 Elm St, Toronto" },
+    site: { address: "88 Lakeshore Rd, Oakville" },
+    labour: [{ label: "Framing", hours: 12 }, { label: "framing", hours: 4.5 }, { label: "Finishing", hours: 6 }, { label: "Skip me", hours: 0 }, { label: "", hours: 3 }],
+  };
+
+  it("turns an accepted quote into a job, merging the same kind of work", () => {
+    expect(jobDraftFromQuote(accepted)).toEqual({
+      code: "Q-1042", name: "Deck rebuild", address: "88 Lakeshore Rd, Oakville",
+      labour: [{ name: "Framing", hours: 16.5 }, { name: "Finishing", hours: 6 }], budgetHours: 22.5,
+    });
+  });
+
+  it("falls back to the client's name and address, and has no budget without hours", () => {
+    expect(jobDraftFromQuote({ event: "quote.accepted", quote: { id: "q_123456789" }, client: { name: "Dana Lee", address: "12 Elm St" } }))
+      .toEqual({ code: "Q-q_123456", name: "Dana Lee", address: "12 Elm St", labour: [], budgetHours: null });
+  });
+
+  it("matches cost codes by name and makes unique codes for new work", () => {
+    expect(newCostCodeCode("Framing labour", new Set())).toBe("FRAMING-LA");
+    expect(newCostCodeCode("Framing labour", new Set(["FRAMING-LA", "FRAMING-LA-2"]))).toBe("FRAMING-LA-3");
+    expect(newCostCodeCode("—", new Set())).toBe("WORK");
+    const plan = planCostCodes([{ name: "Framing", hours: 16.5 }, { name: "Tile work", hours: 6 }, { name: "Tile Work 2", hours: 1 }],
+      [{ id: "cc-1", code: "FRM", name: "framing" }, { id: "cc-2", code: "TILE-WORK", name: "Grout" }]);
+    expect(plan).toEqual([
+      { name: "Framing", hours: 16.5, costCodeId: "cc-1" },
+      { name: "Tile work", hours: 6, create: { code: "TILE-WORK-2", name: "Tile work" } },
+      { name: "Tile Work 2", hours: 1, create: { code: "TILE-WORK-3", name: "Tile Work 2" } },
+    ]);
+  });
+
+  it("sums approved hours on one job per cost code", () => {
+    const seg = (jobId: string, costCodeId: string | null, r: number, o = 0, d = 0) => ({ jobId, costCodeId, regularMinutes: r, overtimeMinutes: o, doubleMinutes: d });
+    expect(hoursByCostCode([seg("j1", "cc-1", 480, 60), seg("j1", "cc-1", 240), seg("j1", null, 90), seg("j2", "cc-1", 600)], "j1")).toEqual({
+      lines: [{ costCodeId: "cc-1", regular: 12, overtime: 1, double: 0 }, { costCodeId: null, regular: 1.5, overtime: 0, double: 0 }], total: 14.5,
+    });
+  });
+
+  it("warns at 80% and 100% of the budget", () => {
+    expect(budgetState(10, 20)).toBe("ok");
+    expect(budgetState(16, 20)).toBe("near");
+    expect(budgetState(20, 20)).toBe("over");
+    expect(budgetState(5, null)).toBeNull();
+  });
+});
+
+// ── CRM sync (Co-oppetition Adminspace) ───────────────────────────────────
+import { crmPerson, inCrm, personChangeLine, signupEvent, splitName } from "./crm-sync";
+import type { Job, User } from "./types";
+
+describe("CRM sync", () => {
+  const base: User = {
+    id: "u1", companyId: "c1", name: "Marco De Luca Bianchi", email: " Marco@Example.com ", phone: "416-555-0101", role: "foreman",
+    kioskPin: "1234", hourlyRate: 42, payrollExternalId: "P1", active: true, locationConsentAt: null,
+  };
+  const job = (id: string, extra: Partial<Job> = {}): Job => ({
+    id, companyId: "c1", name: `Site ${id}`, code: id, address: "", lat: 0, lng: 0, geofenceRadiusM: 100, geofenceEnforcement: "flag",
+    requireQr: false, qrToken: "t", offlineMode: "queue", gpsMode: null, labourRuleOverride: null, foremanIds: ["u1"], status: "active", budgetHours: null, costCodeBudgets: {}, ...extra,
+  });
+
+  it("sends owners, office and foremen, never crews or inactive people", () => {
+    expect(inCrm(base)).toBe(true);
+    expect(inCrm({ ...base, role: "employee" })).toBe(false);
+    expect(inCrm({ ...base, active: false })).toBe(false);
+    expect(inCrm({ ...base, email: "" })).toBe(false);
+  });
+
+  it("maps a foreman with their open sites and no pay data", () => {
+    const p = crmPerson(base, [job("a"), job("b", { status: "complete" }), job("c", { foremanIds: [] }), job("d", { companyId: "other" })], ["Added."]);
+    expect(p).toEqual({
+      email: "marco@example.com", first_name: "Marco De Luca", last_name: "Bianchi", phone: "416-555-0101",
+      title: "Foreman", role: "Foreman", locations: ["Site a"], activity: ["Added."],
+    });
+    expect(JSON.stringify(p)).not.toMatch(/1234|42|P1/);
+    expect(crmPerson({ ...base, role: "employee" }, [])).toBeNull();
+  });
+
+  it("splits names", () => {
+    expect(splitName("Cher")).toEqual({ first_name: "Cher" });
+    expect(splitName("  ")).toEqual({});
+  });
+
+  it("describes changes the CRM cares about", () => {
+    expect(personChangeLine(base, { ...base, role: "office_payroll" })).toBe("Role changed from Foreman to Office / Payroll.");
+    expect(personChangeLine(base, { ...base, active: false })).toBe("Marked inactive in TimeClock.");
+    expect(personChangeLine({ ...base, active: false }, base)).toBe("Active again in TimeClock as Foreman.");
+    expect(personChangeLine(base, base)).toBeNull();
+  });
+
+  it("builds a sign-up event keyed by the company", () => {
+    expect(signupEvent({ id: "c1", name: "Reyes Build" }, { name: "Dana Reyes", email: "Dana@x.co", phone: null })).toEqual({
+      type: "signup", event_id: "timeclock-signup:c1",
+      customer: { external_id: "c1", company_name: "Reyes Build", email: "dana@x.co", first_name: "Dana", last_name: "Reyes" },
+    });
   });
 });
