@@ -18,7 +18,9 @@ White-label construction time clock by Co-oppetition Consulting. Read
 - White-label: use `bg-brand`, `text-brand` and `bg-accent`, never hard-coded
   brand colours.
 - No secrets in the repo. Env var names belong in `.env.example`; values go
-  in Vercel and Supabase Vault.
+  in the Co-oppetition Adminspace (Admin → Apps → TimeClock settings), Vercel
+  or Supabase Vault. Read Adminspace settings with `setting()` from
+  `src/lib/config/settings.ts`, never `process.env`.
 - External integrations stay scaffolded (no live calls) until the owner
   asks to connect one.
 

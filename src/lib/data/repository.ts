@@ -14,6 +14,7 @@ import type {
 } from "../domain/types";
 
 export type NewRecord<T extends { id: string }> = Omit<T, "id">;
+export type ExternalEntity = "profile" | "job" | "cost_code";
 
 export interface Repository {
   // Companies (tenants)
@@ -52,10 +53,16 @@ export interface Repository {
   createLocationPing(input: NewRecord<LocationPing>): Promise<LocationPing>;
   listLocationPings(companyId: string, filter: { userId: string; from: string }): Promise<LocationPing[]>;
 
+  // Links to other systems' ids (external_ids)
+  findLocalId(companyId: string, provider: string, entity: ExternalEntity, externalId: string): Promise<string | null>;
+  setExternalId(input: { companyId: string; provider: string; entity: ExternalEntity; localId: string; externalId: string }): Promise<void>;
+
   // Timesheets
   getTimesheet(companyId: string, userId: string, periodStart: string): Promise<Timesheet | null>;
   listTimesheets(companyId: string, periodStart: string): Promise<Timesheet[]>;
   upsertTimesheet(input: NewRecord<Timesheet>): Promise<Timesheet>;
+  /** Every timesheet whose period starts on or after this date (for a job's hours to date). */
+  listTimesheetsSince(companyId: string, fromPeriodStart: string): Promise<Timesheet[]>;
 
   // Audit trail — append only
   appendAudit(input: NewRecord<AuditEntry>): Promise<void>;
@@ -69,6 +76,8 @@ export interface Repository {
 
   // Integrations
   listIntegrationConnections(companyId: string): Promise<IntegrationConnection[]>;
+  /** One connection per company and provider: creates it or replaces its kind, status and settings. */
+  saveIntegrationConnection(input: NewRecord<IntegrationConnection>): Promise<IntegrationConnection>;
   recordPayrollExport(input: NewRecord<PayrollExport>): Promise<PayrollExport>;
   listPayrollExports(companyId: string): Promise<PayrollExport[]>;
 }

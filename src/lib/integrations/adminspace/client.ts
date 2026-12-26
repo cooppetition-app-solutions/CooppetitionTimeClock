@@ -1,18 +1,26 @@
 // Co-oppetition Adminspace (the Co-oppetition CRM), reached over its app API with TimeClock's
-// app key (Adminspace → Settings → Products & apps → TimeClock). Does nothing until both
-// settings are set, never throws, and gives up after 5 seconds so TimeClock's own action still
+// app key, COOP_CRM_EVENTS_KEY (the same key settings are read with; see config/settings.ts).
+// COOP_ADMINSPACE_URL points it at another Adminspace for testing. Does nothing without the
+// key, never throws, and gives up after 5 seconds so TimeClock's own action still
 // counts. Skill: app-crm-connector in the cooppetition-adminspace repo.
 //   POST /api/crm/events   the company signs up (Jeff's CRM company + TimeClock subscription)
 //   POST /api/apps/people  owners, office and foremen become contacts in the customer's own CRM
 
 import type { CrmPerson } from "../../domain/crm-sync";
 
-export const ADMINSPACE_ENV = ["ADMINSPACE_URL", "ADMINSPACE_APP_KEY"] as const;
+export const ADMINSPACE_ENV = ["COOP_CRM_EVENTS_KEY"] as const;
+const DEFAULT_ADMINSPACE = "https://app.cooppetition.com";
 
 function config() {
-  const url = (process.env.ADMINSPACE_URL ?? "").trim().replace(/\/+$/, "");
-  const key = (process.env.ADMINSPACE_APP_KEY ?? "").trim();
-  return url.startsWith("https://") && key.startsWith("coopapp_") ? { url, key } : null;
+  const key = (process.env.COOP_CRM_EVENTS_KEY ?? "").trim();
+  const url = (process.env.COOP_ADMINSPACE_URL || DEFAULT_ADMINSPACE).trim().replace(/\/+$/, "");
+  let safe = false;
+  try {
+    const u = new URL(url);
+    const local = u.hostname === "localhost" || u.hostname === "127.0.0.1";
+    safe = u.protocol === "https:" || (local && process.env.NODE_ENV !== "production");
+  } catch {}
+  return safe && key.startsWith("coopapp_") ? { url, key } : null;
 }
 
 export function adminspaceReady(): boolean {
@@ -23,7 +31,7 @@ export type AdminspaceReply = { ok: true; data: Record<string, unknown> } | { ok
 
 async function post(path: string, body: unknown): Promise<AdminspaceReply> {
   const c = config();
-  if (!c) return { ok: false, error: "Not connected: set ADMINSPACE_URL and ADMINSPACE_APP_KEY." };
+  if (!c) return { ok: false, error: "Not connected: put TimeClock's key in Vercel as COOP_CRM_EVENTS_KEY." };
   try {
     const res = await fetch(`${c.url}${path}`, {
       method: "POST",

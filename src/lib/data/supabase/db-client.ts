@@ -3,6 +3,8 @@ import "server-only";
 // (supabase/functions/timeclock-db). Each call is one HTTPS request; a
 // batch runs in a single transaction.
 
+import { setting } from "../../config/settings";
+
 export class DbError extends Error {
   constructor(message: string, public code: string | null) {
     super(message);
@@ -15,17 +17,16 @@ export interface Query {
   params?: unknown[];
 }
 
-function config() {
-  const url = process.env.TIMECLOCK_DB_URL;
-  const key = process.env.TIMECLOCK_DB_KEY;
-  if (!url || !key) throw new DbError("TIMECLOCK_DB_URL and TIMECLOCK_DB_KEY must be set when DATA_BACKEND=supabase.", null);
+async function config() {
+  const [url, key] = await Promise.all([setting("TIMECLOCK_DB_URL"), setting("TIMECLOCK_DB_KEY")]);
+  if (!url || !key) throw new DbError("Set the database address and key (Adminspace → Apps → TimeClock settings, or TIMECLOCK_DB_URL and TIMECLOCK_DB_KEY in Vercel) when Data is Supabase.", null);
   return { url, key };
 }
 
 /** Runs queries in one transaction and returns each query's rows. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function batch(queries: Query[]): Promise<any[][]> {
-  const { url, key } = config();
+  const { url, key } = await config();
   const res = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json", "x-timeclock-key": key },

@@ -25,7 +25,7 @@ export default async function Jobs() {
                   <td className="text-sm">{j.geofenceRadiusM} m · {j.geofenceEnforcement}{j.requireQr ? " · QR" : ""}</td>
                   <td className="text-sm">{j.offlineMode === "queue" ? "Save & sync" : "Require signal"}</td>
                   <td className="text-sm">{j.gpsMode ?? `default (${company.gpsModeDefault})`}</td>
-                  <td><Badge tone={j.status === "active" ? "green" : "neutral"}>{j.status.replace("_", " ")}</Badge></td>
+                  <td><Badge tone={j.status === "active" ? "green" : j.status === "needs_site" ? "amber" : "neutral"}>{j.status === "needs_site" ? "pin the site" : j.status.replace("_", " ")}</Badge></td>
                 </tr>
               ))}
             </tbody>

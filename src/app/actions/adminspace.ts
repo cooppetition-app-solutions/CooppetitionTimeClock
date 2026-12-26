@@ -5,7 +5,7 @@ import { requireCap } from "@/lib/auth/session";
 import { adminspaceReady } from "@/lib/integrations/adminspace/client";
 import { connectCompanyToCrm, syncAllPeopleToCrm } from "@/lib/services/crm-sync-service";
 
-const NOT_SET = "Not connected yet: ADMINSPACE_URL and ADMINSPACE_APP_KEY need to be set in Vercel.";
+const NOT_SET = "Not connected yet: put TimeClock's key in Vercel as COOP_CRM_EVENTS_KEY.";
 
 export async function connectAdminspace(_: ActionState): Promise<ActionState> {
   const { user, company } = await requireCap("integrations.manage");

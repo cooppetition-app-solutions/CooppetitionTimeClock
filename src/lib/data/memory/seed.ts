@@ -23,6 +23,7 @@ export interface Store {
   deliveries: MessageDelivery[];
   integrationConnections: IntegrationConnection[];
   payrollExports: PayrollExport[];
+  externalIds: { companyId: string; provider: string; entity: string; localId: string; externalId: string }[];
 }
 
 // Small deterministic PRNG so the demo looks the same on every restart.
@@ -85,7 +86,7 @@ export function buildSeed(now = new Date()): Store {
 
   const job = (j: Partial<Job> & Pick<Job, "id" | "companyId" | "name" | "code" | "address" | "lat" | "lng" | "foremanIds">): Job => ({
     geofenceRadiusM: 150, geofenceEnforcement: "flag", requireQr: false, qrToken: `qr-${j.id}`, offlineMode: "queue",
-    gpsMode: null, labourRuleOverride: null, status: "active", ...j,
+    gpsMode: null, labourRuleOverride: null, status: "active", budgetHours: null, costCodeBudgets: {}, ...j,
   });
 
   const jobs: Job[] = [
@@ -144,7 +145,7 @@ export function buildSeed(now = new Date()): Store {
       const at = (hhmm: string, deltaMin: number) => new Date(Date.parse(zonedTimeToUtc(date, hhmm, company.timezone)) + deltaMin * 60_000).toISOString();
       const mk = (type: Punch["type"], iso: string, extra: Partial<Punch> = {}): Punch | null => {
         if (Date.parse(iso) > now.getTime()) return null;
-        const gps = { lat: site.lat + (rand() - 0.5) * 0.0008, lng: site.lng + (rand() - 0.5) * 0.0008, accuracyM: 8 + Math.round(rand() * 20) };
+        const gps = { lat: site.lat! + (rand() - 0.5) * 0.0008, lng: site.lng! + (rand() - 0.5) * 0.0008, accuracyM: 8 + Math.round(rand() * 20) };
         return {
           id: `pu-${++pid}`, companyId: company.id, userId, jobId, type, occurredAt: iso, receivedAt: iso,
           source: userId === "u-jordan" ? "kiosk" : "phone", gps, distanceM: Math.round(rand() * 60), withinGeofence: true,
@@ -201,6 +202,6 @@ export function buildSeed(now = new Date()): Store {
 
   return {
     companies, users, jobs, costCodes, shifts, punches, locationPings: [], timesheets, audit: [], messages, deliveries,
-    integrationConnections: [], payrollExports: [],
+    integrationConnections: [], payrollExports: [], externalIds: [],
   };
 }
