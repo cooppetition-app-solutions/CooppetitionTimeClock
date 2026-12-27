@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { CSSProperties, ReactNode } from "react";
 import { getSession } from "@/lib/auth/session";
+import { PoweredBy } from "@/components/powered-by";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,6 +19,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang="en">
       <body style={style} className="min-h-screen antialiased">
         {children}
+        <PoweredBy />
       </body>
     </html>
   );
